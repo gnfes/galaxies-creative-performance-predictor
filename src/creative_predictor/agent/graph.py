@@ -29,7 +29,9 @@ import json
 import os
 from typing import TypedDict
 
+import numpy as np
 from langgraph.graph import END, START, StateGraph
+from scipy.stats import norm
 
 from creative_predictor.predict import service
 from creative_predictor.predict.schemas import CreativeInput, Prediction, Ranking
@@ -39,7 +41,8 @@ DEFAULT_LLM = "gemma4:12b"
 EXPLAIN_PROMPT = """Você explica, em português e em até 5 frases, a previsão de \
 desempenho de um YouTube Short antes da publicação, para um time de marketing.
 Use SOMENTE os dados abaixo. Não invente nem altere números; cite os valores \
-como estão. Diga o que puxa a previsão para cima e para baixo, e mencione a \
+como estão, com a mesma unidade. A previsão é de curtidas, não de \
+visualizações. Diga o que puxa a previsão para cima e para baixo, e mencione a \
 incerteza quando houver baixa confiança. Não use listas.
 
 Dados (JSON):
@@ -47,8 +50,10 @@ Dados (JSON):
 
 RANK_PROMPT = """Você compara criativos de YouTube Shorts antes da publicação, \
 em português e em até 5 frases, para um time de marketing. Use SOMENTE os dados \
-abaixo, sem inventar ou alterar números. Diga qual tende a render mais e por \
-quê, e se a diferença é clara ou está dentro da incerteza dos intervalos.
+abaixo, sem inventar ou alterar números, e cite os valores com a mesma \
+unidade. A previsão é de curtidas, não de visualizações. Comece pela conclusão \
+que está nos dados, sem contradizê-la, e diga o que pesou em cada criativo. \
+Chame cada um pelo nome que está em "criativo".
 
 Dados (JSON, do maior para o menor desempenho previsto):
 {data}"""
@@ -88,7 +93,12 @@ def _driver_value(driver) -> str | None:
     if driver.feature == "local_weekday" and driver.value:
         return WEEKDAYS[int(float(driver.value))]
     readable = driver.feature in READABLE_VALUES or driver.feature.startswith("vlm_")
-    return driver.value if readable else None
+    return driver.value.replace(".", ",") if readable else None
+
+
+def _number(value: float, digits: int = 0) -> str:
+    """Número como na tela, em português: 1.564 ou 0,9."""
+    return f"{value:,.{digits}f}".translate(str.maketrans(",.", ".,"))
 
 
 class AgentState(TypedDict, total=False):
@@ -131,12 +141,17 @@ def _ask(llm, prompt: str) -> str:
 
 
 def _summary(prediction: Prediction) -> dict:
-    """O que o LLM pode usar: números já calculados, sem nada a inventar."""
+    """O que o LLM pode usar: números já calculados, sem nada a inventar.
+
+    Os números vão prontos para o texto e com a unidade: sem ela, o LLM já
+    escreveu o intervalo como "vezes a mediana".
+    """
+    low, high = _number(prediction.interval_low), _number(prediction.interval_high)
+    relative = _number(prediction.relative_to_channel, 1)
     return {
-        "criativo": prediction.creative_id,
-        "curtidas_previstas": prediction.predicted_metric,
-        "intervalo_80": [prediction.interval_low, prediction.interval_high],
-        "vezes_a_mediana_do_canal": prediction.relative_to_channel,
+        "curtidas_previstas": f"{_number(prediction.predicted_metric)} curtidas",
+        "intervalo_80": f"de {low} a {high} curtidas",
+        "vezes_a_mediana_do_canal": f"{relative} vezes a mediana de curtidas do canal",
         "faixa": BAND_LABELS[prediction.band],
         "baixa_confianca": prediction.confidence_flag,
         "motivos_da_baixa_confianca": prediction.confidence_reasons,
@@ -144,11 +159,61 @@ def _summary(prediction: Prediction) -> dict:
             {"fator": d.label, "valor": _driver_value(d), "efeito": d.direction}
             for d in prediction.top_drivers
         ],
-        "atributos_do_video": prediction.attributes,
+        "atributos_do_video": {
+            name: _number(value, 2) if isinstance(value, float) else value
+            for name, value in prediction.attributes.items()
+        },
         "comparaveis": [
-            {"titulo": c.title, "vezes_a_mediana_do_seu_canal": c.relative_to_channel}
+            {
+                "titulo": c.title,
+                "vezes_a_mediana_do_seu_canal": _number(c.relative_to_channel, 1),
+            }
             for c in prediction.comparables[:3]
         ],
+    }
+
+
+# Até 55 vitórias em 100, a tela e o texto falam em empate.
+TIE_SHARE = 0.555
+_FUTURES = norm.ppf((np.arange(100) + 0.5) / 100)
+
+
+def _futures(p: Prediction) -> np.ndarray:
+    """Curtidas (em log) de 100 futuros, como em `frontend/src/lib/futures.ts`:
+    uma normal com um desvio para cada lado do intervalo de 80%."""
+    center = np.log1p(p.predicted_metric)
+    below = max(center - np.log1p(p.interval_low), 0) / norm.ppf(0.9)
+    above = max(np.log1p(p.interval_high) - center, 0) / norm.ppf(0.9)
+    return center + _FUTURES * np.where(_FUTURES < 0, below, above)
+
+
+def _conclusion(ordered: list[Prediction]) -> str:
+    """Quem ganha e com que clareza, decidido aqui e não pelo LLM, para o texto
+    não discordar da tela."""
+    if len(ordered) < 2:
+        return ""
+    first, second = ordered[:2]
+    likes = [p.predicted_metric for p in ordered]
+    gaps = np.subtract.outer(_futures(first), _futures(second))
+    share = (gaps > 0).mean() + (gaps == 0).mean() / 2
+    if likes == sorted(likes, reverse=True) and max(share, 1 - share) < TIE_SHARE:
+        return (
+            f"empate técnico entre {first.creative_id} e {second.creative_id}: "
+            "não há diferença clara entre os dois"
+        )
+    if first.interval_low <= second.interval_high:
+        return (
+            f"{first.creative_id} tende a render mais, mas a diferença não é clara: "
+            f"o intervalo dele cruza com o de {second.creative_id}"
+        )
+    return f"{first.creative_id} tende a render mais, e a diferença é clara"
+
+
+def _comparison(ordered: list[Prediction]) -> dict:
+    """O que o LLM recebe para comparar: a conclusão e os criativos, com nome."""
+    return {
+        "conclusao": _conclusion(ordered),
+        "criativos": [{"criativo": p.creative_id} | _summary(p) for p in ordered],
     }
 
 
@@ -209,7 +274,7 @@ def rank(state: AgentState) -> AgentState:
     )
     llm = _llm()
     if llm is not None:
-        data = json.dumps([_summary(p) for p in ordered], ensure_ascii=False)
+        data = json.dumps(_comparison(ordered), ensure_ascii=False)
         text = _ask(llm, RANK_PROMPT.format(data=data)) or text
     return {"ranking": Ranking(predictions=ordered, explanation=text)}
 

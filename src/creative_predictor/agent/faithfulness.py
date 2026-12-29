@@ -86,8 +86,8 @@ def ratio_numbers(data) -> set[float]:
     out = set()
     if isinstance(data, dict):
         for key, value in data.items():
-            if key in RATIO_KEYS and isinstance(value, int | float):
-                out.add(float(value))
+            if key in RATIO_KEYS:
+                out |= data_numbers(value)
             else:
                 out |= ratio_numbers(value)
     elif isinstance(data, list | tuple):

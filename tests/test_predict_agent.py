@@ -122,7 +122,26 @@ def test_agent_ranks_and_explains_with_llm(monkeypatch):
     assert all(p.explanation == "explicação do LLM" for p in result.predictions)
     assert result.explanation == "explicação do LLM"
     # O LLM recebe os números já calculados pelo modelo.
-    assert '"vezes_a_mediana_do_canal": 1.6' in llm.prompts[-1]
+    assert '"vezes_a_mediana_do_canal": "1,6 vezes a mediana' in llm.prompts[-1]
+    assert '"intervalo_80": "de 50 a 300 curtidas"' in llm.prompts[-1]
+    # Um criativo sozinho não leva nome: o LLM já tratou o nome como dado.
+    assert '"criativo":' not in llm.prompts[0]
+
+
+def test_the_llm_receives_the_conclusion_shown_on_the_screen():
+    def between(creative_id, predicted, low, high):
+        return prediction(creative_id, predicted / 100).model_copy(
+            update={"interval_low": low, "interval_high": high}
+        )
+
+    best = between("a", 480, 140, 1640)
+    assert graph._conclusion([best, between("b", 470, 140, 1640)]).startswith("empate")
+    close = graph._conclusion([best, between("b", 250, 80, 800)])
+    assert "a tende a render mais, mas" in close
+    clear = graph._conclusion([best, between("b", 40, 10, 100)])
+    assert clear.endswith("a diferença é clara")
+    # Sem a mesma ordem em curtidas, a tela não fala em empate.
+    assert not graph._conclusion([best, between("b", 490, 140, 1640)]).startswith("emp")
 
 
 class BrokenLLM:
