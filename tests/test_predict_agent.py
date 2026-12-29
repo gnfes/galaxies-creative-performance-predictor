@@ -631,4 +631,7 @@ def test_factors_reach_the_llm_without_a_dangling_unit():
     duration = factor("duration_s", "duração do vídeo (s)", "30.5")
     assert duration == {"fator": "duração do vídeo", "valor": "30,5 segundos"}
     assert factor("text_frames_share", "x", "0.42")["valor"] == "42%"
+    gap = factor("days_since_prev", "dias desde o Short anterior", "124.03")
+    assert gap == {"fator": "tempo desde o Short anterior", "valor": "124 dias"}
+    assert factor("days_since_prev", "x", "0.8")["valor"] == "1 dia"
     assert factor("local_weekday", "x", "2")["valor"] == "quarta"

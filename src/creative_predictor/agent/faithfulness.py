@@ -33,7 +33,12 @@ SEED = 42
 ALLOWED = {80.0, 5.0}
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _THOUSANDS = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?")
-_LOW_CONFIDENCE = re.compile(r"baixa confianca|confianca[^.]*\bbaixa\b|incerte|cautela")
+_LOW_CONFIDENCE = re.compile(
+    r"baixa confianca|confianca.*\bbaixa\b|cautela"
+    r"|\b(alta|elevada|grande)\b.*incerte|incerte.*\b(alta|elevada|grande)\b"
+)
+_UNCERTAIN = re.compile(r"incerte")
+_INTERVAL = re.compile(r"\bintervalo\b|\bfaixa\b|\bde [\d.]+ a [\d.]+ curtidas")
 _NEGATION = re.compile(r"\b(nao|sem|nenhum|nenhuma)\b")
 
 
@@ -122,9 +127,17 @@ def supported(token: str, known: set[float], ratios: set[float] = frozenset()) -
 
 
 def affirms_low_confidence(explanation: str) -> bool:
-    """Se alguma frase afirma (sem negar) baixa confiança ou incerteza."""
-    for sentence in re.split(r"[.!?;]", _plain(explanation)):
-        if _LOW_CONFIDENCE.search(sentence) and not _NEGATION.search(sentence):
+    """Se alguma frase afirma (sem negar) baixa confiança ou incerteza.
+
+    "O intervalo de 61 a 339 curtidas representa a incerteza" só diz o que é o
+    intervalo, que toda previsão tem: não conta.
+    """
+    # O ponto de "1.465" não termina a frase.
+    for sentence in re.split(r"[.!?;](?!\d)", _plain(explanation)):
+        low = _LOW_CONFIDENCE.search(sentence) or (
+            _UNCERTAIN.search(sentence) and not _INTERVAL.search(sentence)
+        )
+        if low and not _NEGATION.search(sentence):
             return True
     return False
 

@@ -40,6 +40,11 @@ def test_denying_low_confidence_is_not_affirming_it():
     assert not ft.affirms_low_confidence("O vídeo não apresenta baixa confiança.")
     assert ft.affirms_low_confidence("Existe baixa confiança nesta estimativa.")
     assert ft.affirms_low_confidence("A confiança nesta estimativa é baixa.")
+    # Todo intervalo é incerteza; só a incerteza alta é baixa confiança.
+    interval = "O intervalo de 61 a 1.339 curtidas representa a incerteza."
+    assert not ft.affirms_low_confidence(interval)
+    assert not ft.affirms_low_confidence("A incerteza é de 75 a 601 curtidas.")
+    assert ft.affirms_low_confidence("A incerteza é alta, com intervalo de 6 a 900.")
     assert ft.affirms_low_confidence("Há incerteza, pois o canal posta pouco.")
 
 

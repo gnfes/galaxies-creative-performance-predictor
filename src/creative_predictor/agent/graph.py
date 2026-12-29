@@ -101,7 +101,6 @@ UNITS = {
     "duration_s": "segundos",
     "local_hour": "horas",
     "title_chars": "caracteres",
-    "days_since_prev": "dias",
     "posts_prev_30d": "Shorts",
     "first_cut_s": "segundos",
 }
@@ -118,6 +117,10 @@ def _factor(driver: Driver) -> dict:
     readable = driver.feature in READABLE_VALUES or driver.feature.startswith("vlm_")
     if not readable or not driver.value:
         return {"fator": name}
+    if driver.feature == "days_since_prev":
+        days = round(float(driver.value))
+        shown = {0: "menos de 1 dia", 1: "1 dia"}.get(days, f"{_number(days)} dias")
+        return {"fator": "tempo desde o Short anterior", "valor": shown}
     if driver.feature == "local_weekday":
         return {"fator": name, "valor": WEEKDAYS[int(float(driver.value))]}
     if driver.feature in SHARES:
