@@ -1,0 +1,852 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Creative Performance Predictor",
+    "version": "1"
+  },
+  "paths": {
+    "/api/status": {
+      "get": {
+        "summary": "Status",
+        "operationId": "status_api_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/channels": {
+      "get": {
+        "summary": "Channels",
+        "description": "Canais da base, em ordem alfabética (vazio sem a base).",
+        "operationId": "channels_api_channels_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Channel"
+                  },
+                  "type": "array",
+                  "title": "Response Channels Api Channels Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/predictions": {
+      "post": {
+        "summary": "Predict",
+        "operationId": "predict_api_predictions_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_predict_api_predictions_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prediction"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rankings": {
+      "post": {
+        "summary": "Rank",
+        "description": "Ordena criativos do mesmo canal pelo desempenho previsto.",
+        "operationId": "rank_api_rankings_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_rank_api_rankings_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ranking"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_predict_api_predictions_post": {
+        "properties": {
+          "payload": {
+            "type": "string",
+            "contentMediaType": "application/json",
+            "contentSchema": {
+              "$ref": "#/components/schemas/PredictionRequest"
+            },
+            "title": "Payload"
+          },
+          "video": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payload"
+        ],
+        "title": "Body_predict_api_predictions_post"
+      },
+      "Body_rank_api_rankings_post": {
+        "properties": {
+          "payload": {
+            "type": "string",
+            "contentMediaType": "application/json",
+            "contentSchema": {
+              "$ref": "#/components/schemas/RankingRequest"
+            },
+            "title": "Payload"
+          },
+          "videos": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Videos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payload"
+        ],
+        "title": "Body_rank_api_rankings_post"
+      },
+      "Channel": {
+        "properties": {
+          "channel_id": {
+            "type": "string",
+            "title": "Channel Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sector": {
+            "type": "string",
+            "enum": [
+              "moda",
+              "beleza",
+              "automotivo"
+            ],
+            "title": "Sector"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "br",
+              "global"
+            ],
+            "title": "Region"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "marca",
+              "criador"
+            ],
+            "title": "Kind"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "holdout": {
+            "type": "boolean",
+            "title": "Holdout",
+            "description": "Fora do treino"
+          }
+        },
+        "type": "object",
+        "required": [
+          "channel_id",
+          "name",
+          "sector",
+          "region",
+          "kind",
+          "country",
+          "holdout"
+        ],
+        "title": "Channel",
+        "description": "Canal da base, para a escolha na tela."
+      },
+      "ChannelInfo": {
+        "properties": {
+          "channel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel Id",
+            "description": "Id do canal (UC...); o histórico vem da base ou da API"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PastPost"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History",
+            "description": "Shorts anteriores, quando o canal não está na base"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "br",
+              "global"
+            ],
+            "title": "Region",
+            "default": "br"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "marca",
+              "criador"
+            ],
+            "title": "Kind",
+            "default": "marca"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country",
+            "description": "País do canal, para o fuso",
+            "default": "BR"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "title": "ChannelInfo",
+        "description": "Canal do criativo: id do YouTube ou o histórico informado à mão."
+      },
+      "Comparable": {
+        "properties": {
+          "video_id": {
+            "type": "string",
+            "title": "Video Id"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "likes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Likes"
+          },
+          "relative_to_channel": {
+            "type": "number",
+            "title": "Relative To Channel",
+            "description": "Curtidas ÷ mediana do canal"
+          },
+          "similarity": {
+            "type": "number",
+            "title": "Similarity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "video_id",
+          "url",
+          "title",
+          "channel",
+          "likes",
+          "relative_to_channel",
+          "similarity"
+        ],
+        "title": "Comparable",
+        "description": "Short real e parecido, com o desempenho observado."
+      },
+      "ComparedCreative": {
+        "properties": {
+          "caption": {
+            "type": "string",
+            "title": "Caption"
+          },
+          "planned_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Planned Datetime"
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "video": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video",
+            "description": "Posição do vídeo na lista de arquivos enviados"
+          }
+        },
+        "type": "object",
+        "required": [
+          "caption",
+          "planned_datetime"
+        ],
+        "title": "ComparedCreative",
+        "description": "Um dos criativos da comparação."
+      },
+      "Driver": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "effect": {
+            "type": "number",
+            "title": "Effect",
+            "description": "Contribuição em log; > 0 empurra para cima"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "aumenta",
+              "reduz"
+            ],
+            "title": "Direction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "label",
+          "value",
+          "effect",
+          "direction"
+        ],
+        "title": "Driver",
+        "description": "Fator que mais pesou na previsão (contribuição SHAP no alvo em log)."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "PastPost": {
+        "properties": {
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Published At"
+          },
+          "likes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Likes",
+            "description": "Curtidas; nulo se ocultas"
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "published_at"
+        ],
+        "title": "PastPost",
+        "description": "Um Short já publicado pelo canal (histórico)."
+      },
+      "Prediction": {
+        "properties": {
+          "creative_id": {
+            "type": "string",
+            "title": "Creative Id"
+          },
+          "predicted_metric": {
+            "type": "number",
+            "title": "Predicted Metric",
+            "description": "Curtidas previstas (~90 dias)"
+          },
+          "interval_low": {
+            "type": "number",
+            "title": "Interval Low"
+          },
+          "interval_high": {
+            "type": "number",
+            "title": "Interval High"
+          },
+          "relative_to_channel": {
+            "type": "number",
+            "title": "Relative To Channel",
+            "description": "Desempenho em relação ao canal: (curtidas + 1) ÷ (mediana + 1); o +1 suaviza canais com poucas curtidas"
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "abaixo",
+              "na_media",
+              "acima",
+              "viral"
+            ],
+            "title": "Band"
+          },
+          "channel_median_likes": {
+            "type": "number",
+            "title": "Channel Median Likes"
+          },
+          "confidence_flag": {
+            "type": "boolean",
+            "title": "Confidence Flag",
+            "description": "True = baixa confiança"
+          },
+          "confidence_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Confidence Reasons",
+            "default": []
+          },
+          "top_drivers": {
+            "items": {
+              "$ref": "#/components/schemas/Driver"
+            },
+            "type": "array",
+            "title": "Top Drivers",
+            "default": []
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation",
+            "default": ""
+          },
+          "explained_by_llm": {
+            "type": "boolean",
+            "title": "Explained By Llm",
+            "description": "False = `explanation` é o texto padrão, sem LLM",
+            "default": false
+          },
+          "comparables": {
+            "items": {
+              "$ref": "#/components/schemas/Comparable"
+            },
+            "type": "array",
+            "title": "Comparables",
+            "default": []
+          },
+          "blocks_used": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blocks Used",
+            "description": "Blocos de features presentes: metadados, sinais, embeddings, extrator"
+          },
+          "attributes": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Attributes",
+            "description": "Atributos extraídos do vídeo (sinais e rubrica), legíveis"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes",
+            "description": "Avisos sobre a extração do vídeo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "creative_id",
+          "predicted_metric",
+          "interval_low",
+          "interval_high",
+          "relative_to_channel",
+          "band",
+          "channel_median_likes",
+          "confidence_flag"
+        ],
+        "title": "Prediction"
+      },
+      "PredictionRequest": {
+        "properties": {
+          "caption": {
+            "type": "string",
+            "title": "Caption"
+          },
+          "planned_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Planned Datetime",
+            "description": "Sem fuso, vale o horário local do canal"
+          },
+          "sector": {
+            "type": "string",
+            "enum": [
+              "moda",
+              "beleza",
+              "automotivo"
+            ],
+            "title": "Sector"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelInfo"
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "use_vlm": {
+            "type": "boolean",
+            "title": "Use Vlm",
+            "default": false
+          },
+          "with_llm": {
+            "type": "boolean",
+            "title": "With Llm",
+            "description": "Explicação pelo LLM local (Ollama)",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "caption",
+          "planned_datetime",
+          "sector",
+          "channel"
+        ],
+        "title": "PredictionRequest",
+        "description": "Criativo descrito na tela. O vídeo vai à parte, como arquivo: a API não\naceita caminhos nem URLs, que leriam arquivos desta máquina."
+      },
+      "Ranking": {
+        "properties": {
+          "predictions": {
+            "items": {
+              "$ref": "#/components/schemas/Prediction"
+            },
+            "type": "array",
+            "title": "Predictions"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation",
+            "default": ""
+          },
+          "explained_by_llm": {
+            "type": "boolean",
+            "title": "Explained By Llm",
+            "description": "False = `explanation` é o texto padrão, sem LLM",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "predictions"
+        ],
+        "title": "Ranking",
+        "description": "Criativos ordenados do maior para o menor desempenho previsto."
+      },
+      "RankingRequest": {
+        "properties": {
+          "creatives": {
+            "items": {
+              "$ref": "#/components/schemas/ComparedCreative"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 2,
+            "title": "Creatives"
+          },
+          "sector": {
+            "type": "string",
+            "enum": [
+              "moda",
+              "beleza",
+              "automotivo"
+            ],
+            "title": "Sector"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelInfo"
+          },
+          "use_vlm": {
+            "type": "boolean",
+            "title": "Use Vlm",
+            "default": false
+          },
+          "with_llm": {
+            "type": "boolean",
+            "title": "With Llm",
+            "description": "Explicação pelo LLM local (Ollama)",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "creatives",
+          "sector",
+          "channel"
+        ],
+        "title": "RankingRequest",
+        "description": "Criativos do mesmo canal, para ordenar. Saem com o nome `criativo N`,\nna ordem em que entraram."
+      },
+      "Status": {
+        "properties": {
+          "has_base": {
+            "type": "boolean",
+            "title": "Has Base",
+            "description": "A base coletada está em data/processed"
+          },
+          "history_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History End",
+            "description": "Short mais recente da base; depois disso não há histórico"
+          }
+        },
+        "type": "object",
+        "required": [
+          "has_base"
+        ],
+        "title": "Status",
+        "description": "O que esta máquina tem para prever."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
