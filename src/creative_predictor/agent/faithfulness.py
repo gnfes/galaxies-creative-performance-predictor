@@ -32,6 +32,7 @@ SEED = 42
 # Números que a instrução ou o formato justificam sem estar nos dados.
 ALLOWED = {80.0, 5.0}
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+_THOUSANDS = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?")
 _LOW_CONFIDENCE = re.compile(r"baixa confianca|confianca[^.]*\bbaixa\b|incerte|cautela")
 _NEGATION = re.compile(r"\b(nao|sem|nenhum|nenhuma)\b")
 
@@ -43,7 +44,12 @@ def _plain(text: str) -> str:
 
 
 def readings(token: str) -> set[float]:
-    """Valores possíveis de um número escrito (1.234 ou 1,234; 0,59 ou 0.59)."""
+    """Valores possíveis de um número escrito. "1.234" é sempre 1234, como nos
+    dados: lido também como 1,2, ele já escondeu um número inventado."""
+    if _THOUSANDS.fullmatch(token):
+        return {float(token.replace(".", "").replace(",", "."))}
+    if re.fullmatch(r"\d+,\d+", token):
+        return {float(token.replace(",", "."))}
     out = set()
     for thousands, decimal in ((".", ","), (",", ".")):
         try:
@@ -57,6 +63,7 @@ def numbers_in(text: str) -> list[str]:
     return _NUMBER.findall(text)
 
 
+FACTOR_KEYS = ("fatores_que_aumentam", "fatores_que_reduzem")
 # Campos que são razões (vezes a mediana): só eles podem aparecer no texto
 # como percentual ("41% abaixo" de 0,59×).
 RATIO_KEYS = {"vezes_a_mediana_do_canal", "vezes_a_mediana_do_seu_canal"}
@@ -128,7 +135,7 @@ def check(summary: dict, explanation: str) -> dict:
     tokens = numbers_in(explanation)
     unsupported = [t for t in tokens if not supported(t, known, ratios)]
     text = _plain(explanation)
-    factors = [_plain(f["fator"]) for f in summary["fatores"]]
+    factors = [_plain(f["fator"]) for key in FACTOR_KEYS for f in summary[key]]
     cites_factor = any(f in text for f in factors) or any(
         word in text
         for f in factors

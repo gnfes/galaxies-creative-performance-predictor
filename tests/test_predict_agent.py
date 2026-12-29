@@ -616,3 +616,19 @@ def test_naive_planned_time_uses_channel_timezone():
     assert service.planned_time(naive) == pd.Timestamp("2026-10-20T21:00Z")
     aware = creative(planned_datetime=datetime(2026, 10, 20, 18, tzinfo=UTC))
     assert service.planned_time(aware) == pd.Timestamp("2026-10-20T18:00Z")
+
+
+def test_factors_reach_the_llm_without_a_dangling_unit():
+    def factor(feature, label, value):
+        driver = schemas.Driver(
+            feature=feature, label=label, value=value, effect=0.1, direction="aumenta"
+        )
+        return graph._factor(driver)
+
+    # Sem o valor, "(dias)" fazia o LLM inventar um número.
+    age = factor("channel_age_days", "idade do canal (dias)", "3650")
+    assert age == {"fator": "idade do canal"}
+    duration = factor("duration_s", "duração do vídeo (s)", "30.5")
+    assert duration == {"fator": "duração do vídeo", "valor": "30,5 segundos"}
+    assert factor("text_frames_share", "x", "0.42")["valor"] == "42%"
+    assert factor("local_weekday", "x", "2")["valor"] == "quarta"
