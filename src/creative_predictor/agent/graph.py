@@ -300,7 +300,9 @@ def explain(state: AgentState) -> AgentState:
     for p in state["predictions"]:
         prompt = EXPLAIN_PROMPT.format(data=json.dumps(_summary(p), ensure_ascii=False))
         text = _ask(llm, prompt)
-        predictions.append(p.model_copy(update={"explanation": text or p.explanation}))
+        if text:
+            p = p.model_copy(update={"explanation": text, "explained_by_llm": True})
+        predictions.append(p)
     return {"predictions": predictions}
 
 
@@ -314,10 +316,16 @@ def rank(state: AgentState) -> AgentState:
         f"({best.relative_to_channel:.2f}× a mediana do canal)."
     )
     llm = _llm()
+    written = ""
     if llm is not None:
         data = json.dumps(_comparison(ordered), ensure_ascii=False)
-        text = _ask(llm, RANK_PROMPT.format(data=data)) or text
-    return {"ranking": Ranking(predictions=ordered, explanation=text)}
+        written = _ask(llm, RANK_PROMPT.format(data=data))
+    ranking = Ranking(
+        predictions=ordered,
+        explanation=written or text,
+        explained_by_llm=bool(written),
+    )
+    return {"ranking": ranking}
 
 
 def _route(state: AgentState) -> str:

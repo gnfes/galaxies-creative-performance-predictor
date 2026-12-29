@@ -121,6 +121,8 @@ def test_agent_ranks_and_explains_with_llm(monkeypatch):
     assert [p.creative_id for p in result.predictions] == ["b", "a"]
     assert all(p.explanation == "explicação do LLM" for p in result.predictions)
     assert result.explanation == "explicação do LLM"
+    assert result.explained_by_llm
+    assert all(p.explained_by_llm for p in result.predictions)
     # O LLM recebe os números já calculados pelo modelo.
     assert '"vezes_a_mediana_do_canal": "1,6 vezes a mediana' in llm.prompts[-1]
     assert '"intervalo_80": "de 50 a 300 curtidas"' in llm.prompts[-1]
@@ -156,6 +158,8 @@ def test_agent_keeps_the_numbers_when_the_llm_fails_midway(monkeypatch):
     assert [p.creative_id for p in result.predictions] == ["b", "a"]
     assert all(p.explanation == "texto padrão" for p in result.predictions)
     assert result.explanation.startswith("Melhor previsão: b")
+    assert not result.explained_by_llm
+    assert not any(p.explained_by_llm for p in result.predictions)
 
 
 def test_rank_of_no_creatives_is_empty():
