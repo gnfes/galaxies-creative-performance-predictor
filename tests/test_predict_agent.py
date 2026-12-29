@@ -121,8 +121,29 @@ def test_agent_ranks_and_explains_with_llm(monkeypatch):
     assert [p.creative_id for p in result.predictions] == ["b", "a"]
     assert all(p.explanation == "explicação do LLM" for p in result.predictions)
     assert result.explanation == "explicação do LLM"
+    assert result.explained_by_llm
+    assert all(p.explained_by_llm for p in result.predictions)
     # O LLM recebe os números já calculados pelo modelo.
-    assert '"vezes_a_mediana_do_canal": 1.6' in llm.prompts[-1]
+    assert '"vezes_a_mediana_do_canal": "1,6 vezes a mediana' in llm.prompts[-1]
+    assert '"intervalo_80": "de 50 a 300 curtidas"' in llm.prompts[-1]
+    # Um criativo sozinho não leva nome: o LLM já tratou o nome como dado.
+    assert '"criativo":' not in llm.prompts[0]
+
+
+def test_the_llm_receives_the_conclusion_shown_on_the_screen():
+    def between(creative_id, predicted, low, high):
+        return prediction(creative_id, predicted / 100).model_copy(
+            update={"interval_low": low, "interval_high": high}
+        )
+
+    best = between("a", 480, 140, 1640)
+    assert graph._conclusion([best, between("b", 470, 140, 1640)]).startswith("empate")
+    close = graph._conclusion([best, between("b", 250, 80, 800)])
+    assert "a tende a render mais, mas" in close
+    clear = graph._conclusion([best, between("b", 40, 10, 100)])
+    assert clear.endswith("a diferença é clara")
+    # Sem a mesma ordem em curtidas, a tela não fala em empate.
+    assert not graph._conclusion([best, between("b", 490, 140, 1640)]).startswith("emp")
 
 
 class BrokenLLM:
@@ -137,6 +158,8 @@ def test_agent_keeps_the_numbers_when_the_llm_fails_midway(monkeypatch):
     assert [p.creative_id for p in result.predictions] == ["b", "a"]
     assert all(p.explanation == "texto padrão" for p in result.predictions)
     assert result.explanation.startswith("Melhor previsão: b")
+    assert not result.explained_by_llm
+    assert not any(p.explained_by_llm for p in result.predictions)
 
 
 def test_rank_of_no_creatives_is_empty():
@@ -597,3 +620,22 @@ def test_naive_planned_time_uses_channel_timezone():
     assert service.planned_time(naive) == pd.Timestamp("2026-10-20T21:00Z")
     aware = creative(planned_datetime=datetime(2026, 10, 20, 18, tzinfo=UTC))
     assert service.planned_time(aware) == pd.Timestamp("2026-10-20T18:00Z")
+
+
+def test_factors_reach_the_llm_without_a_dangling_unit():
+    def factor(feature, label, value):
+        driver = schemas.Driver(
+            feature=feature, label=label, value=value, effect=0.1, direction="aumenta"
+        )
+        return graph._factor(driver)
+
+    # Sem o valor, "(dias)" fazia o LLM inventar um número.
+    age = factor("channel_age_days", "idade do canal (dias)", "3650")
+    assert age == {"fator": "idade do canal"}
+    duration = factor("duration_s", "duração do vídeo (s)", "30.5")
+    assert duration == {"fator": "duração do vídeo", "valor": "30,5 segundos"}
+    assert factor("text_frames_share", "x", "0.42")["valor"] == "42%"
+    gap = factor("days_since_prev", "dias desde o Short anterior", "124.03")
+    assert gap == {"fator": "tempo desde o Short anterior", "valor": "124 dias"}
+    assert factor("days_since_prev", "x", "0.8")["valor"] == "1 dia"
+    assert factor("local_weekday", "x", "2")["valor"] == "quarta"

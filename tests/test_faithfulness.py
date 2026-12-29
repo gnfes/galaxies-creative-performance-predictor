@@ -5,10 +5,8 @@ SUMMARY = {
     "intervalo_80": [85.0, 570.7],
     "vezes_a_mediana_do_canal": 0.59,
     "baixa_confianca": True,
-    "fatores": [
-        {"fator": "duração do vídeo (s)", "valor": "35", "efeito": "aumenta"},
-        {"fator": "desempenho recente do canal", "valor": None, "efeito": "reduz"},
-    ],
+    "fatores_que_aumentam": [{"fator": "duração do vídeo", "valor": "35 segundos"}],
+    "fatores_que_reduzem": [{"fator": "desempenho recente do canal"}],
     "comparaveis": [{"titulo": "Top 3 carros de 2026", "vezes": 1.4}],
 }
 
@@ -31,11 +29,22 @@ def test_numbers_must_come_from_the_data():
     assert invented["exemplos_sem_base"] == "900"
 
 
+def test_a_thousand_is_not_read_as_a_ratio():
+    summary = SUMMARY | {"vezes_a_mediana_do_canal": "1,1 vezes a mediana"}
+    text = "O canal tem 1.100 dias e rende 1,1 vezes a mediana."
+    assert ft.check(summary, text)["exemplos_sem_base"] == "1.100"
+
+
 def test_denying_low_confidence_is_not_affirming_it():
     assert not ft.affirms_low_confidence("Não há indícios de baixa confiança.")
     assert not ft.affirms_low_confidence("O vídeo não apresenta baixa confiança.")
     assert ft.affirms_low_confidence("Existe baixa confiança nesta estimativa.")
     assert ft.affirms_low_confidence("A confiança nesta estimativa é baixa.")
+    # Todo intervalo é incerteza; só a incerteza alta é baixa confiança.
+    interval = "O intervalo de 61 a 1.339 curtidas representa a incerteza."
+    assert not ft.affirms_low_confidence(interval)
+    assert not ft.affirms_low_confidence("A incerteza é de 75 a 601 curtidas.")
+    assert ft.affirms_low_confidence("A incerteza é alta, com intervalo de 6 a 900.")
     assert ft.affirms_low_confidence("Há incerteza, pois o canal posta pouco.")
 
 

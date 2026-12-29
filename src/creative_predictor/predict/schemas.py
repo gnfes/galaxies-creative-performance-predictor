@@ -113,6 +113,9 @@ class Prediction(BaseModel):
     confidence_reasons: list[str] = []
     top_drivers: list[Driver] = []
     explanation: str = ""
+    explained_by_llm: bool = Field(
+        False, description="False = `explanation` é o texto padrão, sem LLM"
+    )
     comparables: list[Comparable] = []
     blocks_used: list[str] = Field(
         default_factory=list,
@@ -133,3 +136,6 @@ class Ranking(BaseModel):
 
     predictions: list[Prediction]
     explanation: str = ""
+    explained_by_llm: bool = Field(
+        False, description="False = `explanation` é o texto padrão, sem LLM"
+    )
