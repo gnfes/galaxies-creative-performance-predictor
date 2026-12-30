@@ -413,6 +413,9 @@ def attributes(media: dict | None) -> dict[str, str | float | None]:
         label = FEATURE_LABELS.get(key)
         if label is None or value is None:
             continue
+        # O Whisper devolve um idioma mesmo quando não ouve fala nenhuma.
+        if key == "speech_language" and record.get("speech_words") == 0:
+            continue
         if isinstance(value, float):
             if np.isnan(value):
                 continue

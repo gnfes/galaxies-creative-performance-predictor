@@ -464,6 +464,15 @@ def test_boolean_attributes_read_as_yes_or_no():
     assert out["cortes de cena"] == 3.0
 
 
+def test_a_video_without_speech_shows_no_language():
+    def seen(words):
+        record = {"speech_language": "en", "speech_words": words}
+        return service.attributes({"record": record})
+
+    assert seen(12)["idioma da fala"] == "en"
+    assert "idioma da fala" not in seen(0)
+
+
 def test_worker_reuses_the_media_model_for_text(monkeypatch):
     from creative_predictor.features import text
     from creative_predictor.predict import media
