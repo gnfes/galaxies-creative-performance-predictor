@@ -71,6 +71,7 @@ usar outro Python instalado na máquina.
   Disse Berenice, Camila Gaio, H&M, Toyota do Brasil, Jeep, Chevrolet, Nissan, Reserva, Hering,
   Riachuelo, Alini Bosko, Garagem do Bellote). Servem para a demonstração com métrica real conhecida
   e para medir o modelo em canais que ele nunca viu.
+- **Por que a base tem esse tamanho**: os metadados cobrem 87 canais e 30.187 Shorts, acima da meta do brief (5 a 15 mil vídeos, 60 ou mais canais). Mais canais esbarram nos critérios de entrada: pelo menos 50 Shorts na janela, conteúdo do próprio setor e nem mídia paga dominante nem curtidas ocultas. Muitas marcas brasileiras postam poucos Shorts ou não têm canal oficial ativo. A janela começa em 15/10/2024, quando os Shorts passaram a aceitar até 3 minutos; antes disso o formato era outro. A parte com vídeo é uma amostra de até 120 Shorts por canal porque a extração foi o gargalo: a cota gratuita do extrator processa de 1 a 4 vídeos por minuto e o YouTube bloqueava os downloads a cada ~500. A amostra levou cerca de três dias e meio; a base inteira levaria mais de uma semana nesse ritmo.
 
 ## Setores e critérios de seleção
 

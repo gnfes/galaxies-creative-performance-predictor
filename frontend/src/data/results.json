@@ -1,0 +1,82 @@
+{
+  "blocks": [
+    {
+      "id": "baseline_mediana_canal",
+      "n": 899.0,
+      "mae_log": 0.726856,
+      "spearman_within_channel": null,
+      "pairwise_accuracy": 0.5,
+      "band_f1": 0.16851
+    },
+    {
+      "id": "lgbm_metadados",
+      "n": 899.0,
+      "mae_log": 0.683091,
+      "spearman_within_channel": 0.315468,
+      "pairwise_accuracy": 0.622486,
+      "band_f1": 0.264581
+    },
+    {
+      "id": "lgbm_sinais",
+      "n": 899.0,
+      "mae_log": 0.685566,
+      "spearman_within_channel": 0.349506,
+      "pairwise_accuracy": 0.628613,
+      "band_f1": 0.236979
+    },
+    {
+      "id": "lgbm_embeddings",
+      "n": 899.0,
+      "mae_log": 0.67252,
+      "spearman_within_channel": 0.370775,
+      "pairwise_accuracy": 0.643932,
+      "band_f1": 0.27494
+    },
+    {
+      "id": "lgbm_extrator",
+      "n": 899.0,
+      "mae_log": 0.672374,
+      "spearman_within_channel": 0.391808,
+      "pairwise_accuracy": 0.647929,
+      "band_f1": 0.269006
+    },
+    {
+      "id": "lgbm_extrator_sem_rubrica_na_previsao",
+      "n": 899.0,
+      "mae_log": 0.680035,
+      "spearman_within_channel": 0.357656,
+      "pairwise_accuracy": 0.645531,
+      "band_f1": 0.25861
+    }
+  ],
+  "llm": [
+    {
+      "id": "baseline_mediana_canal",
+      "n": 198.0,
+      "mae_log": 0.775738,
+      "spearman_within_channel": null,
+      "pairwise_accuracy": 0.5,
+      "band_f1": 0.164407
+    },
+    {
+      "id": "llm_sem_modelo_gemma4:12b",
+      "n": 198.0,
+      "mae_log": 1.127375,
+      "spearman_within_channel": 0.013945,
+      "pairwise_accuracy": 0.503827,
+      "band_f1": 0.251455
+    },
+    {
+      "id": "lgbm_todos_os_blocos",
+      "n": 198.0,
+      "mae_log": 0.700886,
+      "spearman_within_channel": 0.422028,
+      "pairwise_accuracy": 0.668367,
+      "band_f1": 0.264424
+    }
+  ],
+  "coverage": {
+    "test": 0.796526,
+    "unseen_channels": 0.781638
+  }
+}

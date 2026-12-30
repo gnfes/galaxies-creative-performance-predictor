@@ -46,6 +46,7 @@ from creative_predictor.predict.schemas import (
     Driver,
     Prediction,
     Ranking,
+    with_names,
 )
 
 NEW_ID = "__criativo__"
@@ -413,6 +414,9 @@ def attributes(media: dict | None) -> dict[str, str | float | None]:
         label = FEATURE_LABELS.get(key)
         if label is None or value is None:
             continue
+        # O Whisper devolve um idioma mesmo quando não ouve fala nenhuma.
+        if key == "speech_language" and record.get("speech_words") == 0:
+            continue
         if isinstance(value, float):
             if np.isnan(value):
                 continue
@@ -721,7 +725,7 @@ def _template_explanation(y: float, low: float, high: float, reasons: list[str])
 
 def rank_creatives(inputs: list[CreativeInput]) -> Ranking:
     """Ordena criativos pelo desempenho previsto em relação ao canal."""
-    predictions = [predict_creative(i) for i in inputs]
+    predictions = [predict_creative(i) for i in with_names(inputs)]
     if not predictions:
         return Ranking(predictions=[], explanation="Nenhum criativo para ordenar.")
     predictions.sort(key=lambda p: p.relative_to_channel, reverse=True)

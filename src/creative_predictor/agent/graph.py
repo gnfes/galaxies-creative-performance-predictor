@@ -27,28 +27,43 @@ O diagrama do grafo (Mermaid, gerado do próprio código) sai com:
 
 import json
 import os
+import re
 from typing import TypedDict
 
+import numpy as np
 from langgraph.graph import END, START, StateGraph
+from scipy.stats import norm
 
 from creative_predictor.predict import service
-from creative_predictor.predict.schemas import CreativeInput, Prediction, Ranking
+from creative_predictor.predict.schemas import (
+    CreativeInput,
+    Driver,
+    Prediction,
+    Ranking,
+    with_names,
+)
 
 DEFAULT_LLM = "gemma4:12b"
 
 EXPLAIN_PROMPT = """Você explica, em português e em até 5 frases, a previsão de \
 desempenho de um YouTube Short antes da publicação, para um time de marketing.
 Use SOMENTE os dados abaixo. Não invente nem altere números; cite os valores \
-como estão. Diga o que puxa a previsão para cima e para baixo, e mencione a \
-incerteza quando houver baixa confiança. Não use listas.
+como estão, com a mesma unidade. A previsão é de curtidas, não de \
+visualizações. Diga o que puxa a previsão para cima e para baixo, usando só as \
+listas de fatores: o intervalo é a incerteza, não um fator. Se um fator não tem \
+valor, cite só o nome. Mencione a incerteza quando houver baixa confiança. Não \
+use listas.
 
 Dados (JSON):
 {data}"""
 
 RANK_PROMPT = """Você compara criativos de YouTube Shorts antes da publicação, \
 em português e em até 5 frases, para um time de marketing. Use SOMENTE os dados \
-abaixo, sem inventar ou alterar números. Diga qual tende a render mais e por \
-quê, e se a diferença é clara ou está dentro da incerteza dos intervalos.
+abaixo, sem inventar ou alterar números, e cite os valores com a mesma \
+unidade. A previsão é de curtidas, não de visualizações. Comece pela conclusão \
+que está nos dados, sem contradizê-la, e diga o que pesou em cada criativo. \
+Se um fator não tem valor, cite só o nome. \
+Chame cada um pelo nome que está em "criativo".
 
 Dados (JSON, do maior para o menor desempenho previsto):
 {data}"""
@@ -63,6 +78,7 @@ BAND_LABELS = {
 # Fatores cujo valor faz sentido para quem lê; nos demais (escalas internas
 # do modelo) o LLM recebe só o nome e o sentido do efeito.
 READABLE_VALUES = {
+    "local_weekday",
     "duration_s",
     "local_hour",
     "title_chars",
@@ -81,14 +97,45 @@ READABLE_VALUES = {
     "speech_words_per_second",
     "speech_language",
 }
+SHARES = {"face_frames_share", "text_frames_share"}
+UNITS = {
+    "duration_s": "segundos",
+    "local_hour": "horas",
+    "title_chars": "caracteres",
+    "posts_prev_30d": "Shorts",
+    "first_cut_s": "segundos",
+}
 WEEKDAYS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
 
 
-def _driver_value(driver) -> str | None:
-    if driver.feature == "local_weekday" and driver.value:
-        return WEEKDAYS[int(float(driver.value))]
+def _factor(driver: Driver) -> dict:
+    """Nome do fator e, se fizer sentido para quem lê, o valor com a unidade.
+
+    A unidade nunca vai no nome: com "idade do canal (dias)" e sem o valor, o
+    LLM já inventou o número de dias.
+    """
+    name = re.sub(r" \((?!0–10)[^)]*\)$", "", driver.label)
     readable = driver.feature in READABLE_VALUES or driver.feature.startswith("vlm_")
-    return driver.value if readable else None
+    if not readable or not driver.value:
+        return {"fator": name}
+    if driver.feature == "days_since_prev":
+        days = round(float(driver.value))
+        shown = {0: "menos de 1 dia", 1: "1 dia"}.get(days, f"{_number(days)} dias")
+        return {"fator": "tempo desde o Short anterior", "valor": shown}
+    if driver.feature == "local_weekday":
+        return {"fator": name, "valor": WEEKDAYS[int(float(driver.value))]}
+    if driver.feature in SHARES:
+        return {"fator": name, "valor": f"{100 * float(driver.value):.0f}%"}
+    value = driver.value
+    if re.fullmatch(r"-?\d+\.\d+", value):
+        value = value.replace(".", ",")
+    unit = UNITS.get(driver.feature)
+    return {"fator": name, "valor": f"{value} {unit}" if unit else value}
+
+
+def _number(value: float, digits: int = 0) -> str:
+    """Número como na tela, em português: 1.564 ou 0,9."""
+    return f"{value:,.{digits}f}".translate(str.maketrans(",.", ".,"))
 
 
 class AgentState(TypedDict, total=False):
@@ -131,24 +178,86 @@ def _ask(llm, prompt: str) -> str:
 
 
 def _summary(prediction: Prediction) -> dict:
-    """O que o LLM pode usar: números já calculados, sem nada a inventar."""
+    """O que o LLM pode usar: números já calculados, sem nada a inventar.
+
+    Os números vão prontos para o texto e com a unidade: sem ela, o LLM já
+    escreveu o intervalo como "vezes a mediana".
+    """
+    low, high = _number(prediction.interval_low), _number(prediction.interval_high)
+    relative = _number(prediction.relative_to_channel, 1)
     return {
-        "criativo": prediction.creative_id,
-        "curtidas_previstas": prediction.predicted_metric,
-        "intervalo_80": [prediction.interval_low, prediction.interval_high],
-        "vezes_a_mediana_do_canal": prediction.relative_to_channel,
+        "curtidas_previstas": f"{_number(prediction.predicted_metric)} curtidas",
+        "intervalo_80": f"de {low} a {high} curtidas",
+        "vezes_a_mediana_do_canal": f"{relative} vezes a mediana de curtidas do canal",
         "faixa": BAND_LABELS[prediction.band],
         "baixa_confianca": prediction.confidence_flag,
         "motivos_da_baixa_confianca": prediction.confidence_reasons,
-        "fatores": [
-            {"fator": d.label, "valor": _driver_value(d), "efeito": d.direction}
-            for d in prediction.top_drivers
+        "fatores_que_aumentam": [
+            _factor(d) for d in prediction.top_drivers if d.direction == "aumenta"
         ],
-        "atributos_do_video": prediction.attributes,
+        "fatores_que_reduzem": [
+            _factor(d) for d in prediction.top_drivers if d.direction == "reduz"
+        ],
+        "atributos_do_video": {
+            name: _number(value, 2) if isinstance(value, float) else value
+            for name, value in prediction.attributes.items()
+        },
         "comparaveis": [
-            {"titulo": c.title, "vezes_a_mediana_do_seu_canal": c.relative_to_channel}
+            {
+                "titulo": c.title,
+                "vezes_a_mediana_do_seu_canal": _number(c.relative_to_channel, 1),
+            }
             for c in prediction.comparables[:3]
         ],
+    }
+
+
+# Até 55 vitórias em 100, a tela e o texto falam em empate.
+TIE_SHARE = 0.555
+_FUTURES = norm.ppf((np.arange(100) + 0.5) / 100)
+
+
+def _futures(p: Prediction) -> np.ndarray:
+    """Curtidas (em log) de 100 futuros, como em `frontend/src/lib/futures.ts`:
+    uma normal com um desvio para cada lado do intervalo de 80%."""
+    center = np.log1p(p.predicted_metric)
+    below = max(center - np.log1p(p.interval_low), 0) / norm.ppf(0.9)
+    above = max(np.log1p(p.interval_high) - center, 0) / norm.ppf(0.9)
+    return np.maximum(center + _FUTURES * np.where(_FUTURES < 0, below, above), 0)
+
+
+def _conclusion(ordered: list[Prediction]) -> str:
+    """Quem ganha e com que clareza, decidido aqui e não pelo LLM, para o texto
+    não discordar da tela."""
+    if len(ordered) < 2:
+        return ""
+    first, second = ordered[:2]
+    # "o criativo 1", mas só "nome.mp4" para um nome escolhido por quem chama.
+    one, other = (
+        f"o {p.creative_id}" if p.creative_id.startswith("criativo") else p.creative_id
+        for p in (first, second)
+    )
+    likes = [p.predicted_metric for p in ordered]
+    gaps = np.subtract.outer(_futures(first), _futures(second))
+    share = (gaps > 0).mean() + (gaps == 0).mean() / 2
+    if likes == sorted(likes, reverse=True) and max(share, 1 - share) < TIE_SHARE:
+        return (
+            f"empate técnico entre {one} e {other}: "
+            "não há diferença clara entre os dois"
+        )
+    if first.interval_low <= second.interval_high:
+        return (
+            f"{one} tende a render mais, mas a diferença não é clara: "
+            f"o intervalo dele cruza com o do outro"
+        )
+    return f"{one} tende a render mais, e a diferença é clara"
+
+
+def _comparison(ordered: list[Prediction]) -> dict:
+    """O que o LLM recebe para comparar: a conclusão e os criativos, com nome."""
+    return {
+        "conclusao": _conclusion(ordered),
+        "criativos": [{"criativo": p.creative_id} | _summary(p) for p in ordered],
     }
 
 
@@ -194,7 +303,9 @@ def explain(state: AgentState) -> AgentState:
     for p in state["predictions"]:
         prompt = EXPLAIN_PROMPT.format(data=json.dumps(_summary(p), ensure_ascii=False))
         text = _ask(llm, prompt)
-        predictions.append(p.model_copy(update={"explanation": text or p.explanation}))
+        if text:
+            p = p.model_copy(update={"explanation": text, "explained_by_llm": True})
+        predictions.append(p)
     return {"predictions": predictions}
 
 
@@ -208,10 +319,16 @@ def rank(state: AgentState) -> AgentState:
         f"({best.relative_to_channel:.2f}× a mediana do canal)."
     )
     llm = _llm()
+    written = ""
     if llm is not None:
-        data = json.dumps([_summary(p) for p in ordered], ensure_ascii=False)
-        text = _ask(llm, RANK_PROMPT.format(data=data)) or text
-    return {"ranking": Ranking(predictions=ordered, explanation=text)}
+        data = json.dumps(_comparison(ordered), ensure_ascii=False)
+        written = _ask(llm, RANK_PROMPT.format(data=data))
+    ranking = Ranking(
+        predictions=ordered,
+        explanation=written or text,
+        explained_by_llm=bool(written),
+    )
+    return {"ranking": ranking}
 
 
 def _route(state: AgentState) -> str:
@@ -236,7 +353,7 @@ def build_graph():
 
 def analyze(inputs: list[CreativeInput]) -> Ranking:
     """Avalia um ou mais criativos; com mais de um, devolve também o ranking."""
-    state = build_graph().invoke({"inputs": list(inputs), "ranking": None})
+    state = build_graph().invoke({"inputs": with_names(inputs), "ranking": None})
     if state.get("ranking") is not None:
         return state["ranking"]
     return Ranking(predictions=state["predictions"])

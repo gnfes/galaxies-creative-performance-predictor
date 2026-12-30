@@ -129,10 +129,16 @@ Pacote `creative_predictor` (em `src/`):
   - `worker`: o subprocesso PyTorch.
 - `agent.graph`: o agente; `agent.faithfulness`: a checagem automática das explicações.
 - `mcp_server`: o servidor MCP.
+- `api`: API HTTP em FastAPI (dependência opcional `web`) para a tela no navegador, sobre a mesma função de previsão e o mesmo agente; `python -m creative_predictor.api` sobe em `127.0.0.1:8000`.
 - `demo`: o teste "de-para" com canais fora do treino.
-- `app`: tela de demonstração em Streamlit (dependência opcional `app`), sobre a mesma função de previsão e o mesmo agente.
 
 Fora do pacote:
+- `frontend/`: a tela em React, que usa a `api`. Sem a API, abre como demonstração, com as previsões já gravadas. Para abrir em `http://127.0.0.1:8000`:
+
+  ```bash
+  npm --prefix frontend ci && npm --prefix frontend run build
+  uv run --extra web python -m creative_predictor.api
+  ```
 - `configs/`: lista de canais;
 - `notebooks/`: análise exploratória e resultados (importam de `src/`);
 - `reports/`: resultados agregados;
