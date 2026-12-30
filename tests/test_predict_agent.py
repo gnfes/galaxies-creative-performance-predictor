@@ -639,3 +639,7 @@ def test_factors_reach_the_llm_without_a_dangling_unit():
     assert gap == {"fator": "tempo desde o Short anterior", "valor": "124 dias"}
     assert factor("days_since_prev", "x", "0.8")["valor"] == "1 dia"
     assert factor("local_weekday", "x", "2")["valor"] == "quarta"
+    # O ponto só vira vírgula em número; o texto da rubrica fica como está.
+    assert factor("vlm_forca_hook_0a10", "x", "7.5")["valor"] == "7,5"
+    text = "Close no rosto. Texto na tela"
+    assert factor("vlm_hook_primeiros_3s", "x", text)["valor"] == text

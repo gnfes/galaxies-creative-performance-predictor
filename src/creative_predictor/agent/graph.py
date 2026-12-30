@@ -125,7 +125,9 @@ def _factor(driver: Driver) -> dict:
         return {"fator": name, "valor": WEEKDAYS[int(float(driver.value))]}
     if driver.feature in SHARES:
         return {"fator": name, "valor": f"{100 * float(driver.value):.0f}%"}
-    value = driver.value.replace(".", ",")
+    value = driver.value
+    if re.fullmatch(r"-?\d+\.\d+", value):
+        value = value.replace(".", ",")
     unit = UNITS.get(driver.feature)
     return {"fator": name, "valor": f"{value} {unit}" if unit else value}
 
