@@ -433,6 +433,11 @@ dependencies = [
 app = [
     { name = "streamlit" },
 ]
+web = [
+    { name = "fastapi" },
+    { name = "python-multipart" },
+    { name = "uvicorn" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -446,6 +451,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "easyocr", specifier = ">=1.7.2" },
+    { name = "fastapi", marker = "extra == 'web'", specifier = ">=0.143.0" },
     { name = "faster-whisper", specifier = ">=1.2.1" },
     { name = "fastmcp", specifier = ">=4.1.0" },
     { name = "google-api-python-client", specifier = ">=2.200.0" },
@@ -462,6 +468,7 @@ requires-dist = [
     { name = "pyarrow", specifier = ">=25.0.1" },
     { name = "pydantic", specifier = ">=2.13.5" },
     { name = "python-dotenv", specifier = ">=1.2.3" },
+    { name = "python-multipart", marker = "extra == 'web'", specifier = ">=0.0.32" },
     { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
     { name = "scipy", specifier = ">=1.18.1" },
@@ -469,9 +476,10 @@ requires-dist = [
     { name = "streamlit", marker = "extra == 'app'", specifier = ">=1.66.0" },
     { name = "tenacity", specifier = ">=9.1.4" },
     { name = "tqdm", specifier = ">=4.70.1" },
+    { name = "uvicorn", marker = "extra == 'web'", specifier = ">=0.54.0" },
     { name = "yt-dlp", specifier = ">=2026.8.19" },
 ]
-provides-extras = ["app"]
+provides-extras = ["app", "web"]
 
 [package.metadata.requires-dev]
 dev = [
