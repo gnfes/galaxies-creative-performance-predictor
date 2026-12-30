@@ -236,4 +236,11 @@ test('com a API, prevê de novo o canal escolhido e volta ao gravado nos outros'
 
   await user.selectOptions(screen.getByLabelText('Canal'), 'camilagaio')
   expect(screen.getByRole('region', { name: /previsão gravada$/ })).toBeInTheDocument()
+
+  // Pelo menu, o endereço volta sem o canal: abre no último que foi previsto.
+  await user.click(screen.getByRole('link', { name: 'Resultados' }))
+  await user.click(screen.getByRole('link', { name: 'Conferir' }))
+  expect(
+    screen.getByRole('region', { name: 'Chevrolet Brasil, previsto agora' }),
+  ).toBeInTheDocument()
 })

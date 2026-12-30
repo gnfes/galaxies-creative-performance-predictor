@@ -15,10 +15,13 @@ import { BacktestResult } from './backtest-result'
  * com a API no ar e a base coletada, prevê de novo na hora. */
 export function BacktestPage() {
   const { mode, channels } = useApi()
-  const [id, setId] = useUrlState('canal', recorded[0]?.id ?? '')
   const { run, last, fresh } = useLastRun('backtest', (request: BacktestRequest) =>
     postBacktest(request),
   )
+  // Quem volta pelo menu, sem o canal no endereço, cai no último que previu.
+  const lastName = channels.find((c) => c.channel_id === last?.variables?.channel_id)?.name
+  const initial = recorded.find((c) => c.name === lastName) ?? recorded[0]
+  const [id, setId] = useUrlState('canal', initial?.id ?? '')
   const saved = recorded.find((c) => c.id === id) ?? recorded[0]
   if (!saved) return null
 
@@ -34,7 +37,7 @@ export function BacktestPage() {
       </PageHeader>
       <div className="grid items-start gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <Card className="grid grid-cols-[minmax(0,1fr)] gap-5">
-          <label className="grid gap-1 text-[13px]">
+          <label className="grid grid-cols-[minmax(0,1fr)] gap-1 text-[13px]">
             Canal
             <select
               value={saved.id}
