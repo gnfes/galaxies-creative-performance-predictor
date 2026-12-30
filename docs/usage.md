@@ -60,6 +60,13 @@ uv run python -m creative_predictor.mcp_server
 uv run python -m creative_predictor.mcp_server --http 8000
 ```
 
+Tela em React, com [Node.js](https://nodejs.org/) 20.19 ou mais novo: prever um criativo, comparar criativos, ver previsto × real e consultar os resultados. Abre em `http://127.0.0.1:8000`; sem a API, mostra previsões já gravadas:
+
+```bash
+npm --prefix frontend ci && npm --prefix frontend run build
+uv run --extra web python -m creative_predictor.api
+```
+
 Tela de demonstração (Streamlit, dependência opcional `app`): prever um criativo, comparar criativos, ver previsto × real em canais fora do treino e consultar os resultados. Roda localmente e abre no navegador:
 
 ```bash
