@@ -34,9 +34,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-app = [
-    "streamlit>=1.66.0",
-]
 web = [
     "fastapi>=0.143.0",
     "python-multipart>=0.0.32",

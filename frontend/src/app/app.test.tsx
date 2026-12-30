@@ -26,6 +26,7 @@ const prediction: Prediction = {
   confidence_reasons: ['histórico desatualizado'],
   explanation: 'texto padrão',
   explained_by_llm: false,
+  blocks_used: ['metadados', 'extrator'],
   comparables: [],
   top_drivers: [
     { feature: 'title_pc', label: 'tema do título', value: '', effect: 0.1, direction: 'aumenta' },
@@ -86,6 +87,11 @@ test('prevê com o canal escolhido e mostra o resultado', async () => {
   expect(await screen.findByText('curtidas previstas')).toBeInTheDocument()
   expect(screen.getByText('Baixa confiança')).toBeInTheDocument()
   expect(screen.getByText('+11%')).toBeInTheDocument()
+  expect(
+    screen.getByText(
+      'O modelo usou: legenda, horário e histórico do canal; avaliação do vídeo por IA.',
+    ),
+  ).toBeInTheDocument()
   const request = JSON.parse(String(sent[0]?.get('payload')))
   expect(request).toMatchObject({
     caption: 'Look do dia',

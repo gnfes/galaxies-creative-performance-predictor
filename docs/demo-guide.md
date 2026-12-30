@@ -2,43 +2,46 @@
 
 [English](demo-guide.en.md)
 
-Roteiro de 6 a 8 minutos para mostrar a tela de demonstração. Ele usa a base coletada localmente (`data/processed/`); sem ela, funcionam a previsão e a comparação com canais informados pelo id ("Outro canal") e a aba de resultados.
+Roteiro de 6 a 8 minutos para mostrar a tela de demonstração. Ele usa a base coletada localmente (`data/processed/`); sem ela, funcionam a previsão e a comparação com canais informados pelo id ("Outro canal"), as previsões gravadas de "Conferir" e a página "Resultados".
 
 ## Antes de começar
 
 - Abra o Ollama com o `gemma4:12b` (a explicação em texto depende dele).
-- Abra a tela:
+- Compile e abra a tela, em `http://127.0.0.1:8000`:
   ```bash
-  uv run --extra app python -m creative_predictor.app
+  npm --prefix frontend ci && npm --prefix frontend run build
+  uv run --extra web python -m creative_predictor.api
   ```
 - Faça uma previsão de aquecimento: a primeira carrega o EmbeddingGemma 2 e leva cerca de 20 s; as seguintes levam poucos segundos sem o LLM e cerca de 1 minuto com ele.
-- Deixe a rubrica do extrator desmarcada: ela envia frames à API gratuita do Google e leva de 1 a 10 minutos.
+- Em "Opções", deixe "Avaliar o vídeo por IA" (a rubrica do extrator) desmarcada: ela envia frames à API gratuita do Google e leva de 1 a 10 minutos.
 
 ## 1. Abertura (30 s)
 
-A pergunta é quantas curtidas um Short vai ter antes de ser publicado, em relação ao que o canal costuma ter. O número vem de um modelo treinado com 29.916 Shorts reais de 87 canais; o LLM só escreve a explicação a partir dos números prontos.
+A tela inicial mostra Shorts reais de canais fora do treino: as estrelas são as curtidas que eles tiveram, e os pontos, os resultados que o modelo simulou. A pergunta é quantas curtidas um Short vai ter antes de ser publicado, em relação ao que o canal costuma ter. O número vem de um modelo treinado com 29.916 Shorts reais de 87 canais; o LLM só escreve a explicação a partir dos números prontos.
 
 ## 2. Prever um criativo (2 min)
 
-- Canal: **Rita Saraiva** (moda). Legenda: "Look do dia: jeans, camisa branca e tênis". Data: 29/08/2026, logo depois do fim da base (28/08/2026). Desmarque a explicação pelo LLM para ir mais rápido.
+- Canal: **Rita Saraiva** (moda). Legenda: "Look do dia: jeans, camisa branca e tênis". Data: 29/08/2026, logo depois do fim da base (28/08/2026). Em "Opções", desmarque "Explicar com o LLM local" para ir mais rápido.
 - O que mostrar:
   - curtidas previstas, o intervalo de 80% e quantas vezes a mediana do canal isso representa;
-  - o gráfico do intervalo, com a mediana do canal como referência;
+  - o gráfico com 100 resultados simulados, dos quais 80 formam o intervalo, e a mediana do canal como referência;
   - os fatores que mais pesaram (contribuições SHAP), como o tema do título, a duração em relação ao habitual do canal e os dias desde o Short anterior.
-- Mude a duração ou a legenda e preveja de novo: o resultado anterior some e o novo mostra como o número reage.
+- Mude a duração ou a legenda e preveja de novo: o resultado novo entra no lugar do anterior e mostra como o número reage.
 - Se perguntarem por datas de hoje: o histórico dos canais da base termina em 28/08/2026, e para uma data bem depois o modelo enxerga uma pausa no canal. Em uso real, sem a base local, o histórico de cada canal vem atualizado da API do YouTube; na tela, isso vale para canais fora da base, informados pelo id em "Outro canal".
 
 ## 3. Comparar criativos (2 min)
 
 - Canal: **Karen Bachini** (beleza), data 29/08/2026, com 2 criativos: "Make rápida para o dia a dia com 3 produtos" com 45 s e "Testei a base mais viral do momento: vale a pena?" com 120 s. Deixe a explicação pelo LLM marcada. O segundo sai na frente (cerca de 2.500 curtidas previstas contra 1.900), puxado pela duração, o sinal simples mais forte da base.
 - O que mostrar:
-  - o ranking, em curtidas previstas e vezes a mediana do canal;
+  - a ordem prevista e, em 100 simulações, quantas vezes cada criativo teve mais curtidas;
   - a explicação do agente, que cita os números e os fatores recebidos (numa checagem automática de 100 explicações, nenhum dos 503 números citados era inventado);
   - os intervalos sobrepostos: a explicação diz quando a diferença entre os criativos está dentro da incerteza. Com a mesma duração, as duas legendas ficam quase empatadas, e a explicação diz que a diferença não é clara.
 
 ## 4. Canais fora do treino (1 a 2 min)
 
 Os Shorts mais recentes de canais que o modelo nunca viu, previstos como se ainda não tivessem sido publicados e comparados com as curtidas reais.
+
+Abra "Conferir" e escolha o canal: as previsões gravadas aparecem na hora. "Prever de novo" refaz a conta com o modelo e, sem o vídeo ou a avaliação por IA, os números podem mudar um pouco.
 
 - **Nissan Brasil**: 8 de 9 pares na ordem certa e 4 de 5 curtidas reais dentro do intervalo.
 - **H&M**: 7 de 10 pares e 5 de 5 dentro do intervalo.

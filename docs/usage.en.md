@@ -67,13 +67,6 @@ npm --prefix frontend ci && npm --prefix frontend run build
 uv run --extra web python -m creative_predictor.api
 ```
 
-Demo screen (Streamlit, optional `app` dependency): predict a creative, compare creatives, see predicted × real on channels outside training, and browse the results. It runs locally and opens in the browser:
-
-```bash
-uv sync --extra app
-uv run --extra app python -m creative_predictor.app
-```
-
 A 6 to 8 minute script to present the screen: [`docs/demo-guide.en.md`](demo-guide.en.md).
 
 Demo with channels outside training (report in `reports/demo.md`):

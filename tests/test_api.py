@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from creative_predictor import config, demo
 from creative_predictor.api import main
+from creative_predictor.api.uploads import save_upload
 from creative_predictor.predict import service
 from creative_predictor.predict.schemas import Prediction, Ranking
 
@@ -92,6 +93,14 @@ def test_prediction_stores_the_uploaded_video(client, received, monkeypatch):
     assert response.status_code == 200
     assert str(received[0].creative) == "/a.mp4:4"
     assert received[0].duration_s is None
+
+
+def test_uploads_are_named_by_content(tmp_path):
+    first = save_upload(b"video", "Campanha.MOV", tmp_path)
+    again = save_upload(b"video", "outro.mov", tmp_path)
+    other = save_upload(b"outro video", "x.mp4", tmp_path)
+    assert first == again and first.suffix == ".mov" and first.read_bytes() == b"video"
+    assert other != first
 
 
 def test_a_path_sent_by_the_client_is_ignored(client, received):
