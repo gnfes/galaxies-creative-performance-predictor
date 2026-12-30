@@ -32,7 +32,13 @@ SEED = 42
 # Números que a instrução ou o formato justificam sem estar nos dados.
 ALLOWED = {80.0, 5.0}
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
-_LOW_CONFIDENCE = re.compile(r"baixa confianca|confianca[^.]*\bbaixa\b|incerte|cautela")
+_THOUSANDS = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?")
+_LOW_CONFIDENCE = re.compile(
+    r"baixa confianca|confianca.*\bbaixa\b|cautela"
+    r"|\b(alta|elevada|grande)\b.*incerte|incerte.*\b(alta|elevada|grande)\b"
+)
+_UNCERTAIN = re.compile(r"incerte")
+_INTERVAL = re.compile(r"\bintervalo\b|\bfaixa\b|\bde [\d.]+ a [\d.]+ curtidas")
 _NEGATION = re.compile(r"\b(nao|sem|nenhum|nenhuma)\b")
 
 
@@ -43,7 +49,12 @@ def _plain(text: str) -> str:
 
 
 def readings(token: str) -> set[float]:
-    """Valores possíveis de um número escrito (1.234 ou 1,234; 0,59 ou 0.59)."""
+    """Valores possíveis de um número escrito. "1.234" é sempre 1234, como nos
+    dados: lido também como 1,2, ele já escondeu um número inventado."""
+    if _THOUSANDS.fullmatch(token):
+        return {float(token.replace(".", "").replace(",", "."))}
+    if re.fullmatch(r"\d+,\d+", token):
+        return {float(token.replace(",", "."))}
     out = set()
     for thousands, decimal in ((".", ","), (",", ".")):
         try:
@@ -57,6 +68,7 @@ def numbers_in(text: str) -> list[str]:
     return _NUMBER.findall(text)
 
 
+FACTOR_KEYS = ("fatores_que_aumentam", "fatores_que_reduzem")
 # Campos que são razões (vezes a mediana): só eles podem aparecer no texto
 # como percentual ("41% abaixo" de 0,59×).
 RATIO_KEYS = {"vezes_a_mediana_do_canal", "vezes_a_mediana_do_seu_canal"}
@@ -86,8 +98,8 @@ def ratio_numbers(data) -> set[float]:
     out = set()
     if isinstance(data, dict):
         for key, value in data.items():
-            if key in RATIO_KEYS and isinstance(value, int | float):
-                out.add(float(value))
+            if key in RATIO_KEYS:
+                out |= data_numbers(value)
             else:
                 out |= ratio_numbers(value)
     elif isinstance(data, list | tuple):
@@ -115,9 +127,17 @@ def supported(token: str, known: set[float], ratios: set[float] = frozenset()) -
 
 
 def affirms_low_confidence(explanation: str) -> bool:
-    """Se alguma frase afirma (sem negar) baixa confiança ou incerteza."""
-    for sentence in re.split(r"[.!?;]", _plain(explanation)):
-        if _LOW_CONFIDENCE.search(sentence) and not _NEGATION.search(sentence):
+    """Se alguma frase afirma (sem negar) baixa confiança ou incerteza.
+
+    "O intervalo de 61 a 339 curtidas representa a incerteza" só diz o que é o
+    intervalo, que toda previsão tem: não conta.
+    """
+    # O ponto de "1.465" não termina a frase.
+    for sentence in re.split(r"[.!?;](?!\d)", _plain(explanation)):
+        low = _LOW_CONFIDENCE.search(sentence) or (
+            _UNCERTAIN.search(sentence) and not _INTERVAL.search(sentence)
+        )
+        if low and not _NEGATION.search(sentence):
             return True
     return False
 
@@ -128,7 +148,7 @@ def check(summary: dict, explanation: str) -> dict:
     tokens = numbers_in(explanation)
     unsupported = [t for t in tokens if not supported(t, known, ratios)]
     text = _plain(explanation)
-    factors = [_plain(f["fator"]) for f in summary["fatores"]]
+    factors = [_plain(f["fator"]) for key in FACTOR_KEYS for f in summary[key]]
     cites_factor = any(f in text for f in factors) or any(
         word in text
         for f in factors

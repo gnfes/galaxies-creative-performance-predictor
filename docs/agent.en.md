@@ -102,9 +102,11 @@ For each creative, a JSON built by the agent (`_summary`), with already computed
 
 - predicted likes, 80% interval and times the channel median;
 - band (below, average, above, viral) and the low-confidence flag with its reasons;
-- the 5 factors that weighed the most, with the direction of the effect and the value when it reads directly (duration, hour, rubric scores);
+- the 5 factors that weighed the most, split between those that raise and those that lower the prediction, with the value when it reads directly (duration, hour, rubric scores);
 - the attributes extracted from the video (signals and rubric, with readable names);
 - up to 3 comparables with their observed performance.
+
+Numbers go with their unit, in Brazilian format ("de 162 a 1.564 curtidas"). A factor without a value goes without the unit in its name: with "channel age (days)", the LLM once made up the number of days. In a comparison, the JSON also brings the conclusion (`_conclusion`): technical tie, unclear difference or clear difference. The code decides it from the intervals; the LLM only writes.
 
 The instruction asks for Portuguese, at most 5 sentences, no lists, and forbids inventing or changing numbers. Embedding components do not appear one by one: the contributions of each embedding are summed into a readable factor ("overall look of the frames", "audio track", "speech content", "title topic"). Empty video fields are also summed into a single factor ("video not provided", or "video measures without a value" when the video exists but, for example, has no speech), so the explanation does not cite measures that don't exist.
 
@@ -122,7 +124,7 @@ Validated with Pydantic (`predict.schemas`). Input, per creative:
 | `use_vlm` | no (false) | Allows sending frames and transcript to Google's API for the rubric |
 | `description`, `tags`, `category_id`, `duration_s`, `creative_id` | no | Planned metadata and a name for the ranking |
 
-Output (`Prediction`), per creative: `predicted_metric`, `interval_low`, `interval_high`, `relative_to_channel`, `band`, `channel_median_likes`, `confidence_flag` and `confidence_reasons`, `top_drivers`, `explanation`, `comparables`, `blocks_used`, `attributes` and `notes`. With more than one creative, `Ranking` holds the ordered list and the comparison in text.
+Output (`Prediction`), per creative: `predicted_metric`, `interval_low`, `interval_high`, `relative_to_channel`, `band`, `channel_median_likes`, `confidence_flag` and `confidence_reasons`, `top_drivers`, `explanation`, `explained_by_llm` (false when the explanation is the default text), `comparables`, `blocks_used`, `attributes` and `notes`. With more than one creative, `Ranking` holds the ordered list, the comparison in text and the same `explained_by_llm`.
 
 ## How to call it
 
