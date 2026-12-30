@@ -44,7 +44,7 @@ flowchart LR
 
 ## Começar
 
-Precisa de [uv](https://docs.astral.sh/uv/), Python 3.12 e `ffmpeg`; no macOS, também de `brew install libomp`. A tela usa [Node.js](https://nodejs.org/) 20.19 ou mais novo.
+Precisa de [uv](https://docs.astral.sh/uv/), Python 3.12 e `ffmpeg`; no macOS, também de `brew install libomp`. A tela usa [Node.js](https://nodejs.org/) 20.19+ ou 22.12+.
 
 ```bash
 uv sync --extra web
