@@ -78,10 +78,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/backtests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Backtest
+         * @description Prevê os últimos Shorts de um canal fora do treino como se fossem
+         *     inéditos e devolve também as curtidas que eles tiveram.
+         */
+        post: operations["backtest_api_backtests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Backtest
+         * @description Previsto × real, na ordem em que o modelo pôs os Shorts.
+         */
+        Backtest: {
+            /** Shorts */
+            shorts: components["schemas"]["PublishedShort"][];
+            /** Pairs Right */
+            pairs_right: number;
+            /** Pairs Total */
+            pairs_total: number;
+        };
+        /**
+         * BacktestRequest
+         * @description Canal fora do treino cujos últimos Shorts serão previstos de novo.
+         */
+        BacktestRequest: {
+            /** Channel Id */
+            channel_id: string;
+            /**
+             * Count
+             * @description Quantos Shorts, dos mais recentes
+             * @default 5
+             */
+            count: number;
+            /**
+             * Use Video
+             * @description Usa o vídeo dos que foram baixados
+             * @default true
+             */
+            use_video: boolean;
+            /**
+             * Use Vlm
+             * @description Avaliação do vídeo por IA, pela API do Google
+             * @default false
+             */
+            use_vlm: boolean;
+        };
         /** Body_predict_api_predictions_post */
         Body_predict_api_predictions_post: {
             /** Payload */
@@ -366,6 +425,17 @@ export interface components {
             with_llm: boolean;
         };
         /**
+         * PublishedShort
+         * @description Short já publicado, com o que o modelo previa e o que aconteceu.
+         */
+        PublishedShort: {
+            /** Title */
+            title: string;
+            /** Likes */
+            likes: number;
+            prediction: components["schemas"]["Prediction"];
+        };
+        /**
          * Ranking
          * @description Criativos ordenados do maior para o menor desempenho previsto.
          */
@@ -541,6 +611,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ranking"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    backtest_api_backtests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BacktestRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Backtest"];
                 };
             };
             /** @description Validation Error */

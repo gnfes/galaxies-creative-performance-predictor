@@ -17,8 +17,11 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from creative_predictor import config
 from creative_predictor.api.schemas import (
+    Backtest,
+    BacktestRequest,
     Channel,
     PredictionRequest,
+    PublishedShort,
     RankingRequest,
     Status,
 )
@@ -88,6 +91,43 @@ def rank(
     from creative_predictor.predict import service
 
     return _run(lambda: service.rank_creatives(inputs))
+
+
+@app.post("/api/backtests")
+def backtest(request: BacktestRequest) -> Backtest:
+    """Prevê os últimos Shorts de um canal fora do treino como se fossem
+    inéditos e devolve também as curtidas que eles tiveram."""
+    from creative_predictor import demo
+
+    if not (config.PROCESSED_DIR / "shorts.parquet").is_file():
+        raise HTTPException(404, "Esta máquina não tem a base coletada.")
+    groups = [group for _, group in demo.demo_groups(request.count)]
+    group = next(
+        (g for g in groups if g["channel_id"].iloc[0] == request.channel_id), None
+    )
+    if group is None:
+        raise HTTPException(404, "Este canal não está entre os de fora do treino.")
+    channels = pd.read_parquet(config.PROCESSED_DIR / "channels.parquet")
+    inputs = demo.to_inputs(group, channels, request.use_video, request.use_vlm)
+    from creative_predictor.predict import service
+
+    ranking = _run(lambda: service.rank_creatives(inputs))
+    likes = {
+        inp.creative_id: int(value)
+        for inp, value in zip(inputs, group["likes"], strict=True)
+    }
+    titles = {inp.creative_id: inp.caption for inp in inputs}
+    right, total = demo.pairwise_hits(ranking, likes)
+    return Backtest(
+        shorts=[
+            PublishedShort(
+                title=titles[p.creative_id], likes=likes[p.creative_id], prediction=p
+            )
+            for p in ranking.predictions
+        ],
+        pairs_right=right,
+        pairs_total=total,
+    )
 
 
 def _agent(inputs: list[CreativeInput]) -> Ranking:

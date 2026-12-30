@@ -5,6 +5,7 @@ const REPOSITORY = 'https://github.com/gnfes/galaxies-creative-performance-predi
 const NAV = [
   { to: '/', label: 'Prever' },
   { to: '/comparar', label: 'Comparar' },
+  { to: '/conferir', label: 'Conferir' },
   { to: '/resultados', label: 'Resultados' },
 ]
 
@@ -35,7 +36,7 @@ export function Layout() {
                 to={to}
                 aria-current={to === current ? 'page' : undefined}
                 className={cn(
-                  'rounded-[9px] px-3 py-2 text-[15px] transition-colors hover:text-ink',
+                  'rounded-[9px] px-3 py-2 text-[15px] max-sm:px-2 max-sm:text-sm transition-colors hover:text-ink',
                   to === current && 'bg-brand-soft text-brand-strong',
                 )}
               >

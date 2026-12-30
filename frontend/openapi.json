@@ -122,10 +122,110 @@
           }
         }
       }
+    },
+    "/api/backtests": {
+      "post": {
+        "summary": "Backtest",
+        "description": "Prevê os últimos Shorts de um canal fora do treino como se fossem\ninéditos e devolve também as curtidas que eles tiveram.",
+        "operationId": "backtest_api_backtests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BacktestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Backtest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Backtest": {
+        "properties": {
+          "shorts": {
+            "items": {
+              "$ref": "#/components/schemas/PublishedShort"
+            },
+            "type": "array",
+            "title": "Shorts"
+          },
+          "pairs_right": {
+            "type": "integer",
+            "title": "Pairs Right"
+          },
+          "pairs_total": {
+            "type": "integer",
+            "title": "Pairs Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shorts",
+          "pairs_right",
+          "pairs_total"
+        ],
+        "title": "Backtest",
+        "description": "Previsto × real, na ordem em que o modelo pôs os Shorts."
+      },
+      "BacktestRequest": {
+        "properties": {
+          "channel_id": {
+            "type": "string",
+            "title": "Channel Id"
+          },
+          "count": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 2.0,
+            "title": "Count",
+            "description": "Quantos Shorts, dos mais recentes",
+            "default": 5
+          },
+          "use_video": {
+            "type": "boolean",
+            "title": "Use Video",
+            "description": "Usa o vídeo dos que foram baixados",
+            "default": true
+          },
+          "use_vlm": {
+            "type": "boolean",
+            "title": "Use Vlm",
+            "description": "Avaliação do vídeo por IA, pela API do Google",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "channel_id"
+        ],
+        "title": "BacktestRequest",
+        "description": "Canal fora do treino cujos últimos Shorts serão previstos de novo."
+      },
       "Body_predict_api_predictions_post": {
         "properties": {
           "payload": {
@@ -706,6 +806,29 @@
         ],
         "title": "PredictionRequest",
         "description": "Criativo descrito na tela. O vídeo vai à parte, como arquivo: a API não\naceita caminhos nem URLs, que leriam arquivos desta máquina."
+      },
+      "PublishedShort": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "likes": {
+            "type": "integer",
+            "title": "Likes"
+          },
+          "prediction": {
+            "$ref": "#/components/schemas/Prediction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "likes",
+          "prediction"
+        ],
+        "title": "PublishedShort",
+        "description": "Short já publicado, com o que o modelo previa e o que aconteceu."
       },
       "Ranking": {
         "properties": {

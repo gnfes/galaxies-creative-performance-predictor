@@ -7,7 +7,7 @@ pytest.importorskip("fastapi")
 
 from fastapi.testclient import TestClient
 
-from creative_predictor import config
+from creative_predictor import config, demo
 from creative_predictor.api import main
 from creative_predictor.predict import service
 from creative_predictor.predict.schemas import Prediction, Ranking
@@ -155,3 +155,79 @@ def test_a_blank_caption_is_refused_in_portuguese(client, received):
     assert response.status_code == 422
     assert response.json()["detail"][0]["msg"] == "Escreva a legenda do Short."
     assert received == []
+
+
+@pytest.fixture
+def unseen_channel(tmp_path):
+    """Base com um canal fora do treino (UC1) e outro do treino (UC2)."""
+    info = {"sector": "moda", "region": "br", "kind": "marca", "country": None}
+    pd.DataFrame(
+        [
+            info | {"channel_id": "UC1", "name": "Canal A", "holdout": True},
+            info | {"channel_id": "UC2", "name": "Canal B", "holdout": False},
+        ]
+    ).to_parquet(tmp_path / "channels.parquet")
+    pd.DataFrame(
+        [
+            {
+                "video_id": f"{channel_id}-{day}",
+                "channel_id": channel_id,
+                "holdout": channel_id == "UC1",
+                "in_window": True,
+                "likes": 100.0 * day,
+                "published_at": pd.Timestamp(2026, 8, day, tz="UTC"),
+                "title": f"Short do dia {day}",
+                "description": "",
+                "tags": [],
+                "category_id": "26",
+                "duration_s": 30.0,
+                "sector": "moda",
+                "region": "br",
+                "kind": "marca",
+            }
+            for channel_id in ("UC1", "UC2")
+            for day in (1, 2, 3)
+        ]
+    ).to_parquet(tmp_path / "shorts.parquet")
+
+
+def test_backtest_compares_the_latest_shorts_with_the_real_likes(
+    client, received, unseen_channel, monkeypatch, tmp_path
+):
+    video = tmp_path / "video.mp4"
+    video.write_bytes(b"1")
+    monkeypatch.setattr(demo, "media_dir", lambda video_id: tmp_path)
+    # O modelo põe o mais antigo na frente: erra o único par.
+    monkeypatch.setattr(
+        service,
+        "rank_creatives",
+        lambda inputs: Ranking(
+            predictions=[service.predict_creative(inp) for inp in inputs]
+        ),
+    )
+    request = {"channel_id": "UC1", "count": 2}
+    body = client.post("/api/backtests", json=request).json()
+    assert [(s["title"], s["likes"]) for s in body["shorts"]] == [
+        ("Short do dia 2", 200),
+        ("Short do dia 3", 300),
+    ]
+    assert (body["pairs_right"], body["pairs_total"]) == (0, 1)
+    # O vídeo entra, mas nada vai ao Google sem ser pedido.
+    assert [(i.creative, i.use_vlm) for i in received] == [(video, False)] * 2
+
+    client.post("/api/backtests", json=request | {"use_vlm": True})
+    assert received[-1].use_vlm is True
+    client.post("/api/backtests", json=request | {"use_video": False, "use_vlm": True})
+    assert (received[-1].creative, received[-1].use_vlm) == (None, False)
+
+
+def test_backtest_only_takes_channels_left_out_of_training(client, unseen_channel):
+    response = client.post("/api/backtests", json={"channel_id": "UC2"})
+    assert response.status_code == 404
+    assert "fora do treino" in response.json()["detail"]
+
+
+def test_backtest_without_the_local_dataset_says_so(client):
+    response = client.post("/api/backtests", json={"channel_id": "UC1"})
+    assert response.status_code == 404
+    assert "base coletada" in response.json()["detail"]

@@ -6,7 +6,12 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, Field
 from pydantic_core import PydanticCustomError
 
-from creative_predictor.predict.schemas import ChannelInfo, CreativeInput, Sector
+from creative_predictor.predict.schemas import (
+    ChannelInfo,
+    CreativeInput,
+    Prediction,
+    Sector,
+)
 
 
 def _written(caption: str) -> str:
@@ -101,3 +106,30 @@ class RankingRequest(BaseModel):
             .model_copy(update={"creative_id": f"criativo {number}"})
             for number, creative in enumerate(self.creatives, 1)
         ]
+
+
+class BacktestRequest(BaseModel):
+    """Canal fora do treino cujos últimos Shorts serão previstos de novo."""
+
+    channel_id: str
+    count: int = Field(5, ge=2, le=8, description="Quantos Shorts, dos mais recentes")
+    use_video: bool = Field(True, description="Usa o vídeo dos que foram baixados")
+    use_vlm: bool = Field(
+        False, description="Avaliação do vídeo por IA, pela API do Google"
+    )
+
+
+class PublishedShort(BaseModel):
+    """Short já publicado, com o que o modelo previa e o que aconteceu."""
+
+    title: str
+    likes: int
+    prediction: Prediction
+
+
+class Backtest(BaseModel):
+    """Previsto × real, na ordem em que o modelo pôs os Shorts."""
+
+    shorts: list[PublishedShort]
+    pairs_right: int
+    pairs_total: int
