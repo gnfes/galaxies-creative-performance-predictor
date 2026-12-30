@@ -74,6 +74,7 @@ use another Python installed on the machine.
   Disse Berenice, Camila Gaio, H&M, Toyota do Brasil, Jeep, Chevrolet, Nissan, Reserva, Hering,
   Riachuelo, Alini Bosko, Garagem do Bellote). They serve the demo with a known real metric and
   measure the model on channels it has never seen.
+- **Why the dataset has this size**: the metadata covers 87 channels and 30,187 Shorts, above the brief's target (5 to 15 thousand videos, 60 or more channels). More channels run into the entry criteria: at least 50 Shorts in the window, content from the sector itself, and neither dominant paid media nor hidden likes. Many Brazilian brands post few Shorts or have no active official channel. The window starts on 10/15/2024, when Shorts started accepting up to 3 minutes; before that the format was different. The part with video is a sample of up to 120 Shorts per channel because extraction was the bottleneck: the extractor's free quota processes 1 to 4 videos per minute and YouTube blocked downloads every ~500. The sample took about three and a half days; the whole dataset would take more than a week at that pace.
 
 ## Sectors and selection criteria
 
