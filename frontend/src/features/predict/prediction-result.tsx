@@ -6,7 +6,7 @@ import { BigNumber } from '@/components/ui/big-number'
 import { Card, CardTitle } from '@/components/ui/card'
 import type { Prediction } from '@/lib/api'
 import { formatLikes, formatTimes } from '@/lib/format'
-import { BAND_LABELS } from '@/lib/labels'
+import { BAND_LABELS, BLOCKS } from '@/lib/labels'
 import { useResultFocus } from '@/lib/use-result-focus'
 
 type Props = {
@@ -41,6 +41,7 @@ export function PredictionDetails({
   const drivers = p.top_drivers ?? []
   const comparables = p.comparables ?? []
   const attributes = Object.entries(p.attributes ?? {})
+  const used = BLOCKS.filter(({ id }) => p.blocks_used?.includes(id))
 
   return (
     <>
@@ -63,6 +64,12 @@ export function PredictionDetails({
               reference={{ kind: 'median', value: p.channel_median_likes }}
             />
           </div>
+          {used.length > 0 && (
+            <p className="mt-5 text-[13px] text-muted">
+              O modelo usou:{' '}
+              {used.map(({ label }) => label.charAt(0).toLowerCase() + label.slice(1)).join('; ')}.
+            </p>
+          )}
         </Card>
 
         <div className="grid content-start gap-5">
