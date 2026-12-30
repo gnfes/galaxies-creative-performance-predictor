@@ -67,13 +67,6 @@ npm --prefix frontend ci && npm --prefix frontend run build
 uv run --extra web python -m creative_predictor.api
 ```
 
-Tela de demonstração (Streamlit, dependência opcional `app`): prever um criativo, comparar criativos, ver previsto × real em canais fora do treino e consultar os resultados. Roda localmente e abre no navegador:
-
-```bash
-uv sync --extra app
-uv run --extra app python -m creative_predictor.app
-```
-
 Roteiro de 6 a 8 minutos para apresentar a tela: [`docs/demo-guide.md`](demo-guide.md).
 
 Demonstração com canais fora do treino (relatório em `reports/demo.md`):
