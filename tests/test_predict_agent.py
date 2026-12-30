@@ -166,6 +166,21 @@ def test_rank_of_no_creatives_is_empty():
     assert service.rank_creatives([]).predictions == []
 
 
+def test_creatives_without_a_name_are_numbered(monkeypatch):
+    fake_service(monkeypatch)
+    monkeypatch.setattr(graph, "_llm", lambda: None)
+    monkeypatch.setattr(
+        service,
+        "predict_creative",
+        lambda item, **_: prediction(item.creative_id, 1.0),
+    )
+    inputs = [creative(), creative(creative_id="b.mp4"), creative()]
+    for ranking in (service.rank_creatives(inputs), graph.analyze(inputs)):
+        names = [p.creative_id for p in ranking.predictions]
+        assert names == ["criativo 1", "b.mp4", "criativo 3"]
+    assert [i.creative_id for i in schemas.with_names([creative()])] == ["criativo"]
+
+
 def test_download_failure_keeps_the_prediction_going(monkeypatch):
     def offline(creative):
         raise OSError("sem rede")
