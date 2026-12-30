@@ -102,9 +102,11 @@ Para cada criativo, um JSON montado pelo agente (`_summary`), só com valores j�
 
 - curtidas previstas, intervalo de 80% e vezes a mediana do canal;
 - faixa (abaixo, na média, acima, viral) e o sinal de baixa confiança com os motivos;
-- os 5 fatores que mais pesaram, com o sentido do efeito e o valor quando ele tem leitura direta (duração, hora, notas da rubrica);
+- os 5 fatores que mais pesaram, separados entre os que aumentam e os que reduzem a previsão, com o valor quando ele tem leitura direta (duração, hora, notas da rubrica);
 - os atributos extraídos do vídeo (sinais e rubrica, com nomes legíveis);
 - até 3 comparáveis com o desempenho observado.
+
+Os números vão com a unidade e no formato brasileiro ("de 162 a 1.564 curtidas"). Um fator sem valor vai sem a unidade no nome: com "idade do canal (dias)", o LLM já inventou o número de dias. Na comparação, o JSON traz também a conclusão (`_conclusion`): empate técnico, diferença pouco clara ou diferença clara. Quem decide é o código, a partir dos intervalos; o LLM só escreve.
 
 A instrução pede português, no máximo 5 frases, sem listas, e proíbe inventar ou alterar números. Componentes de embedding não aparecem um a um: as contribuições de cada embedding são somadas num fator legível ("visual geral dos frames", "trilha de áudio", "conteúdo da fala", "tema do título"). Campos de vídeo vazios também somam num fator só ("vídeo não informado", ou "medidas do vídeo sem valor" quando o vídeo existe mas, por exemplo, não tem fala), para a explicação não citar medidas que não existem.
 
@@ -122,7 +124,7 @@ Validadas com Pydantic (`predict.schemas`). Entrada, por criativo:
 | `use_vlm` | não (falso) | Autoriza enviar frames e transcrição à API do Google para a rubrica |
 | `description`, `tags`, `category_id`, `duration_s`, `creative_id` | não | Metadados planejados e um nome para o ranking |
 
-Saída (`Prediction`), por criativo: `predicted_metric`, `interval_low`, `interval_high`, `relative_to_channel`, `band`, `channel_median_likes`, `confidence_flag` e `confidence_reasons`, `top_drivers`, `explanation`, `comparables`, `blocks_used`, `attributes` e `notes`. Com mais de um criativo, `Ranking` traz a lista ordenada e a comparação em texto.
+Saída (`Prediction`), por criativo: `predicted_metric`, `interval_low`, `interval_high`, `relative_to_channel`, `band`, `channel_median_likes`, `confidence_flag` e `confidence_reasons`, `top_drivers`, `explanation`, `explained_by_llm` (falso quando a explicação é o texto padrão), `comparables`, `blocks_used`, `attributes` e `notes`. Com mais de um criativo, `Ranking` traz a lista ordenada, a comparação em texto e o mesmo `explained_by_llm`.
 
 ## Como chamar
 
