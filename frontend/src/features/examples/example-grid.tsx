@@ -31,11 +31,11 @@ export function ExampleGrid() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <h2 id="examples" className="text-xl">
-            Previsto e real, lado a lado
+            Previsto × real em {channels.length} canais
           </h2>
           <p className="mt-1 text-[15px]">
-            {allShorts.length} Shorts de {channels.length} canais que o modelo nunca viu, previstos
-            como se ainda não tivessem sido publicados. Todos os cartões usam a mesma escala.
+            {allShorts.length} Shorts de canais que ficaram fora do treino, previstos como se ainda
+            não tivessem sido publicados. Todos os cartões usam a mesma escala.
           </p>
         </div>
         <Segmented label="Setor" options={FILTERS} value={sector} onChange={setSector} />

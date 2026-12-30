@@ -47,8 +47,9 @@ export function ResultsPage() {
             de cada 100 pares de Shorts na ordem certa
           </h1>
           <p className="mt-3 text-[17px] leading-relaxed">
-            Entre dois Shorts do mesmo canal, o modelo aponta o que rende mais. O teste usa Shorts
-            do Brasil de junho a agosto de 2026, que não entraram no treino.
+            Para cada par de Shorts do mesmo canal, o modelo diz qual deve render mais. O teste usa{' '}
+            {model?.n} Shorts do Brasil publicados de junho a agosto de 2026, que não entraram no
+            treino.
           </p>
         </div>
         <HundredPairs right={right} />
@@ -75,22 +76,23 @@ export function ResultsPage() {
           metric={metric}
         />
         <Chart
-          title="Modelo treinado ou só um LLM?"
-          text={`${results.llm[0]?.n} Shorts. O LLM recebeu o criativo e palpitou sem o modelo.`}
+          title="Modelo treinado × LLM sem modelo"
+          text={`${results.llm[0]?.n} Shorts. O LLM recebeu o título, cenas e fala do vídeo e o histórico do canal e estimou as curtidas sem o modelo.`}
           experiments={results.llm}
           highlight="lgbm_todos_os_blocos"
           metric={metric}
         />
         <Card>
-          <CardTitle>O intervalo de 80% cumpre o que promete?</CardTitle>
+          <CardTitle>Acerto do intervalo de 80%</CardTitle>
           <p className="mt-1 mb-3 max-w-2xl text-sm leading-relaxed">
-            No teste, quase. Na demonstração, não: vários daqueles canais têm histórico
-            desatualizado, o caso em que o modelo mais erra.
+            As curtidas reais deveriam cair no intervalo em 80% dos casos. Na demonstração, o acerto
+            é bem menor: vários daqueles canais têm histórico desatualizado, o caso em que o modelo
+            mais erra.
           </p>
           <Lollipop
             rows={COVERAGE.map((row) => ({ ...row, better: false }))}
             domain={[0.3, 1]}
-            reference={{ value: 0.8, label: 'Prometido: 80%' }}
+            reference={{ value: 0.8, label: 'Esperado: 80%' }}
             format={formatPercent}
           />
         </Card>

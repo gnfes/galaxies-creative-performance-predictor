@@ -31,9 +31,9 @@ export function BacktestPage() {
 
   return (
     <Page className="grid gap-8">
-      <PageHeader title="O modelo acertou?">
-        Os Shorts mais recentes de canais que o modelo nunca viu, previstos como se ainda não
-        tivessem sido publicados, ao lado das curtidas que tiveram.
+      <PageHeader title="Previsto × real">
+        Os Shorts mais recentes de canais que ficaram fora do treino, previstos como se ainda não
+        tivessem sido publicados, e as curtidas que eles tiveram.
       </PageHeader>
       <div className="grid items-start gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <Card className="grid grid-cols-[minmax(0,1fr)] gap-5">

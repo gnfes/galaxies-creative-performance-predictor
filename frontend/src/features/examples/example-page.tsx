@@ -16,19 +16,12 @@ import {
   allShorts,
   countInside,
   findShort,
-  type Outcome,
   outcome,
   type RecordedChannel,
   type RecordedShort,
   shortPath,
 } from './data'
 import { OutcomeBadge } from './outcome-badge'
-
-const OUTCOME_TEXT: Record<Outcome, string> = {
-  inside: 'O modelo acertou a faixa.',
-  above: 'O Short foi melhor do que o modelo esperava.',
-  below: 'O Short foi pior do que o modelo esperava.',
-}
 
 export function ExamplePage() {
   const { channelId, shortId } = useParams()
@@ -64,9 +57,9 @@ export function ExamplePage() {
             <OutcomeBadge outcome={result} />
           </div>
           <p className="mt-4 max-w-xl text-[17px] leading-relaxed">
-            O provável era ficar entre {formatLikes(short.low)} e {formatLikes(short.high)}. Fez{' '}
-            <strong className="font-semibold text-ink">{formatLikes(short.real)}</strong>.{' '}
-            {OUTCOME_TEXT[result]}
+            O modelo previa de {formatLikes(short.low)} a {formatLikes(short.high)} curtidas. O
+            Short teve <strong className="font-semibold text-ink">{formatLikes(short.real)}</strong>
+            .
           </p>
           <div className="mt-5">
             <FuturesFigure {...short} reference={{ kind: 'real', value: short.real }} />
@@ -116,7 +109,7 @@ function Calibration() {
   const share = (100 * inside) / allShorts.length
   return (
     <Card>
-      <CardTitle>Leia o intervalo com cuidado</CardTitle>
+      <CardTitle>O intervalo erra mais nestes canais</CardTitle>
       <div
         className="relative mt-4 mb-12"
         role="img"

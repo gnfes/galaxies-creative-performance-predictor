@@ -88,8 +88,9 @@ export function FuturesFigure({ predicted, low, high, reference }: Props) {
         />
       </div>
       <figcaption className="max-w-xl text-[13px] leading-relaxed text-muted">
-        Cada ponto é um de 100 futuros igualmente prováveis, simulados a partir da previsão. Os 80
-        azul-escuros formam o intervalo. Curtidas em cerca de 90 dias, em escala logarítmica.
+        Cada ponto é um de 100 resultados simulados a partir da previsão, todos com a mesma chance.
+        Os 80 azul-escuros formam o intervalo. Curtidas cerca de 90 dias após a publicação, em
+        escala logarítmica.
       </figcaption>
     </figure>
   )

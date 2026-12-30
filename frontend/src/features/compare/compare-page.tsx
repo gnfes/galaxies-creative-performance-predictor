@@ -18,8 +18,8 @@ export function ComparePage() {
 
   return (
     <Page className="grid gap-8">
-      <PageHeader title="Qual versão publicar">
-        Versões de um Short do mesmo canal, na ordem em que o modelo espera que rendam.
+      <PageHeader title="Comparar versões de um Short">
+        O modelo ordena de 2 a 4 versões pelo desempenho esperado em relação ao histórico do canal.
       </PageHeader>
       {mode === 'live' && (
         <CompareForm

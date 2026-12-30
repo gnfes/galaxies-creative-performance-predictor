@@ -8,16 +8,17 @@ function VerdictText({ items }: { items: RankedItem[] }) {
   if (ordersAgree(items) && isTie(first, second)) {
     return (
       <p className="max-w-2xl text-lg leading-relaxed">
-        <strong className="font-semibold text-ink">Empate técnico</strong> entre {first.title} e{' '}
-        {second.title}. O modelo não vê diferença clara entre os dois.
+        <strong className="font-semibold text-ink">Empate técnico</strong>. Entre {first.title} e{' '}
+        {second.title}, o modelo não vê diferença clara.
       </p>
     )
   }
   return (
     <p className="max-w-2xl text-lg leading-relaxed">
-      <strong className="font-semibold text-ink">{first.title}</strong> tende a render mais.{' '}
+      <strong className="font-semibold text-ink">{first.title}</strong> deve ter o melhor
+      desempenho.{' '}
       {overlaps(first, second)
-        ? 'Mas o intervalo dele cruza com o do segundo: a diferença não é clara, então use a ordem como indício, não como certeza.'
+        ? 'O intervalo dele cruza com o do segundo, então a ordem entre os dois pode se inverter.'
         : 'O intervalo dele não cruza com o do segundo, então a diferença é clara.'}
     </p>
   )
@@ -36,8 +37,8 @@ export function Verdict({ items }: { items: RankedItem[] }) {
         </div>
       ) : (
         <p className="mt-2 mb-6 max-w-2xl text-[15px] leading-relaxed">
-          O histórico do canal era outro na data de cada Short, então a ordem de desempenho não é a
-          mesma das curtidas previstas. Por isso esta comparação não tem as cem disputas.
+          O histórico do canal mudou entre uma data e outra, então a ordem por desempenho não é a
+          mesma das curtidas previstas. Por isso a simulação de curtidas não aparece aqui.
         </p>
       )}
     </>

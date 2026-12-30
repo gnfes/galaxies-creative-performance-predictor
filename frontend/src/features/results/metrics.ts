@@ -26,7 +26,7 @@ export const METRICS: [Metric, ...Metric[]] = [
     id: 'pairs',
     name: 'Ordem certa',
     explanation:
-      'Entre dois Shorts do mesmo canal, em quantos pares o modelo acerta qual rende mais. É a métrica mais próxima da decisão de qual versão publicar.',
+      'Entre dois Shorts do mesmo canal, em quantos pares o modelo acerta qual rende mais. É a métrica que mais importa para escolher qual versão publicar.',
     value: (row) => row.pairwise_accuracy,
     format: formatPercent,
     domain: [0.46, 0.72],

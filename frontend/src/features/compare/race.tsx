@@ -32,7 +32,7 @@ export function Race({ items }: { items: RankedItem[] }) {
               <div>
                 <p className="line-clamp-2 text-[15px] leading-snug text-ink">
                   {lane.title}
-                  <span className="sr-only">: venceu {lane.wins} de 100 disputas</span>
+                  <span className="sr-only">: venceu {lane.wins} de 100 simulações</span>
                 </p>
                 <div key={key} className="mt-2 flex min-h-3 flex-wrap gap-[3px]" aria-hidden="true">
                   {Array.from({ length: lane.wins }, (_, round) => (
@@ -53,9 +53,9 @@ export function Race({ items }: { items: RankedItem[] }) {
         })}
       </ol>
       <p className="mt-6 max-w-xl text-[13px] leading-relaxed text-muted">
-        De cada 100 disputas simuladas a partir dos intervalos, quantas cada Short vence em
-        curtidas. Um intervalo mais largo pode vencer mais, mesmo com previsão menor. A simulação
-        supõe que o erro de um não depende do erro do outro.
+        Em 100 simulações, quantas vezes cada Short teve mais curtidas que os outros. Um Short com
+        intervalo mais largo pode vencer mais vezes, mesmo com previsão menor. A simulação supõe que
+        o erro de um não depende do erro do outro.
       </p>
     </div>
   )

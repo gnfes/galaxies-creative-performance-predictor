@@ -52,8 +52,8 @@ export function PredictionDetails({
           </p>
           <p className="mt-4 max-w-xl text-[17px] leading-relaxed">
             <strong className="font-semibold text-ink">{BAND_LABELS[p.band]}</strong>, com{' '}
-            {formatTimes(p.relative_to_channel)} a mediana. O provável é ficar entre{' '}
-            {formatLikes(p.interval_low)} e {formatLikes(p.interval_high)}.
+            {formatTimes(p.relative_to_channel)} a mediana dele. O intervalo de 80% vai de{' '}
+            {formatLikes(p.interval_low)} a {formatLikes(p.interval_high)} curtidas.
           </p>
           <div className="mt-5">
             <FuturesFigure
@@ -88,7 +88,7 @@ export function PredictionDetails({
           <Card className="lg:col-span-2">
             <CardTitle>O que mais pesou</CardTitle>
             <p className="mt-1 mb-2 text-sm">
-              Quanto cada fator muda as curtidas previstas, com os outros iguais.
+              Quanto cada fator muda as curtidas previstas, sem mexer nos outros.
             </p>
             <DriverBars drivers={drivers} />
           </Card>
@@ -96,7 +96,7 @@ export function PredictionDetails({
 
         {attributes.length > 0 && (
           <Card>
-            <CardTitle>O que o modelo viu no vídeo</CardTitle>
+            <CardTitle>O que foi extraído do vídeo</CardTitle>
             <dl className="mt-3 max-h-80 overflow-y-auto text-sm">
               {attributes.map(([name, value]) => (
                 <div key={name} className="flex justify-between gap-4 border-line border-t py-1.5">
