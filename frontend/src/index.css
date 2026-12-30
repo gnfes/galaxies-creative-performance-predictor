@@ -1,0 +1,113 @@
+@import "tailwindcss";
+@import "@fontsource-variable/dm-sans";
+
+/* Identidade da Galaxies: DM Sans, azul de destaque, cinzas frios e, no céu
+   da abertura, o azul-lilás do Nexus. */
+@theme {
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+
+  --color-page: #f9fafb;
+  --color-sunken: #ebecf0;
+  --color-surface: #ffffff;
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5db;
+  --color-ink: #111827;
+  --color-body: #374151;
+  --color-muted: #6b7280;
+  --color-brand: #0065ff;
+  --color-brand-strong: #0052d1;
+  --color-brand-soft: #ebf2ff;
+
+  /* Gráficos. O real é quase preto porque o violeta da marca se confunde com o
+     azul para quem tem daltonismo. */
+  --color-interval: #b3cfff;
+  --color-predicted: #0065ff;
+  --color-real: #111827;
+  --color-increase: #0065ff;
+  --color-decrease: #e5484d;
+
+  --color-warn: #92400e;
+  --color-warn-soft: #fef6e7;
+  --color-good: #166534;
+  --color-good-soft: #ecfdf3;
+  --color-bad: #b42318;
+  --color-bad-soft: #fef3f2;
+
+  --shadow-card:
+    0 0.6px 1px -1px rgb(0 0 0 / 0.1), 0 2.3px 4px -2px rgb(0 0 0 / 0.09),
+    0 10px 18px -3px rgb(0 0 0 / 0.05);
+  --shadow-button:
+    inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1.8px 3.3px -1.9px rgb(0 0 0 / 0.21),
+    0 4.8px 8.6px -2.8px rgb(0 0 0 / 0.18), 0 15px 27px -3.8px rgb(0 0 0 / 0.08);
+  --shadow-float: 0 4px 10px -4px rgb(17 24 39 / 0.12), 0 18px 40px -12px rgb(17 24 39 / 0.22);
+}
+
+@layer base {
+  html {
+    /* Com a barra sempre presente, trocar de tela não desloca nada. */
+    overflow-y: scroll;
+  }
+  body {
+    @apply bg-page text-body font-sans antialiased;
+    font-optical-sizing: auto;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-ink font-semibold tracking-[-0.02em] text-balance;
+  }
+  button:not(:disabled),
+  label {
+    cursor: pointer;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+}
+
+@utility sky {
+  background:
+    radial-gradient(60% 70% at 72% 42%, #e3ecff 0%, transparent 70%),
+    radial-gradient(45% 60% at 95% 85%, #f3e9ff 0%, transparent 70%), #f9fafb;
+}
+
+@utility rise {
+  animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Troca de tela e de conteúdo: só opacidade, nada muda de lugar. */
+@utility fade {
+  animation: fade 0.24s ease-out backwards;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Os pontos de um gráfico chegam de cima, um por um. */
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(var(--fall, -140px)) scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    /* biome-ignore lint/complexity/noImportantStyles: vale sobre qualquer animação */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: idem */
+    transition-duration: 0.01ms !important;
+  }
+}

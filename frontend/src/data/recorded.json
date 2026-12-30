@@ -1,0 +1,1034 @@
+{
+  "channels": [
+    {
+      "id": "riachuelo",
+      "name": "Riachuelo",
+      "sector": "moda",
+      "kind": "marca",
+      "pairs_right": 0,
+      "pairs_total": 1,
+      "shorts": [
+        {
+          "id": "2",
+          "title": "RIA TEASER CAMILA PERGUNTA SILVIA",
+          "predicted": 12,
+          "low": 6,
+          "high": 62,
+          "real": 8,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "1",
+          "title": "Entre Nós, o Videocast da Riachuelo - EP04 \"Brasil é terra d…",
+          "predicted": 11,
+          "low": 4,
+          "high": 113,
+          "real": 14,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garagemdobellotetv",
+      "name": "Garagem do Bellote",
+      "sector": "automotivo",
+      "kind": "criador",
+      "pairs_right": 5,
+      "pairs_total": 10,
+      "shorts": [
+        {
+          "id": "1",
+          "title": "AUDI RS6 e seu V10 de 580 cv",
+          "predicted": 1514,
+          "low": 597,
+          "high": 3648,
+          "real": 358,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "3",
+          "title": "GRABBER: o Maverick raro no Brasil",
+          "predicted": 1380,
+          "low": 525,
+          "high": 3433,
+          "real": 410,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "2",
+          "title": "VOCÊ CONHECE ESSE CARRO ÚNICO NO BRASIL?",
+          "predicted": 1321,
+          "low": 508,
+          "high": 3659,
+          "real": 378,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "4",
+          "title": "GMC 930 e o som do motor marítimo",
+          "predicted": 1050,
+          "low": 471,
+          "high": 2573,
+          "real": 477,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "5",
+          "title": "GOL GTS: a fórmula da nostalgia",
+          "predicted": 970,
+          "low": 483,
+          "high": 2840,
+          "real": 342,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "usereserva",
+      "name": "Reserva",
+      "sector": "moda",
+      "kind": "marca",
+      "pairs_right": 4,
+      "pairs_total": 9,
+      "shorts": [
+        {
+          "id": "3",
+          "title": "LIVROS IMPERDÍVEIS DA FLIP! 3 indicações do Pedro Pacífico,…",
+          "predicted": 7,
+          "low": 1,
+          "high": 43,
+          "real": 14,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "1",
+          "title": "Fit check pai e filha #trend #shorts #fitcheck",
+          "predicted": 4,
+          "low": 0,
+          "high": 13,
+          "real": 21,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "4",
+          "title": "Fit check pai e filho #trend #shorts #fitcheck",
+          "predicted": 5,
+          "low": 0,
+          "high": 22,
+          "real": 1,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "2",
+          "title": "Bolsa organizadora que TODO pai precisa #paternidade #patern…",
+          "predicted": 3,
+          "low": 0,
+          "high": 12,
+          "real": 1,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "5",
+          "title": "Levando um fã pra tirar foto com João Gomes #joãogomes #shor…",
+          "predicted": 4,
+          "low": 0,
+          "high": 25,
+          "real": 30,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chevroletbrasil",
+      "name": "Chevrolet Brasil",
+      "sector": "automotivo",
+      "kind": "marca",
+      "pairs_right": 9,
+      "pairs_total": 10,
+      "shorts": [
+        {
+          "id": "1",
+          "title": "Chevrolet Spark | 21 Dias para recarregar você: Jhenny Kelle…",
+          "predicted": 137,
+          "low": 34,
+          "high": 1001,
+          "real": 10100,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "3",
+          "title": "Chevrolet Spark | 21 Dias para recarregar você: Bruna Ianhez…",
+          "predicted": 103,
+          "low": 33,
+          "high": 730,
+          "real": 5345,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "2",
+          "title": "Chevrolet Spark | 21 Dias para recarregar você: Paulo Aguiar…",
+          "predicted": 87,
+          "low": 31,
+          "high": 799,
+          "real": 5077,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "4",
+          "title": "Já pensou como foi recriar a nostalgia de 1970? 🎬✨",
+          "predicted": 215,
+          "low": 71,
+          "high": 3201,
+          "real": 48,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "5",
+          "title": "Um sonho e uma trollagem que não vão sair da cabeça! 😂🚗✨",
+          "predicted": 207,
+          "low": 65,
+          "high": 4250,
+          "real": 54,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jeepdobrasil",
+      "name": "Jeep Brasil",
+      "sector": "automotivo",
+      "kind": "marca",
+      "pairs_right": 3,
+      "pairs_total": 6,
+      "shorts": [
+        {
+          "id": "4",
+          "title": "Ative os Serviços Conectados do seu Jeep",
+          "predicted": 332,
+          "low": 75,
+          "high": 2288,
+          "real": 25,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "1",
+          "title": "Jeep Nature Piauí",
+          "predicted": 300,
+          "low": 133,
+          "high": 1427,
+          "real": 65,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "3",
+          "title": "Jeep na NBA House 2026",
+          "predicted": 250,
+          "low": 71,
+          "high": 1752,
+          "real": 2333,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "2",
+          "title": "O calendário WTR 2026 segue a todo vapor e Nova Lima (MG) fo…",
+          "predicted": 195,
+          "low": 43,
+          "high": 1748,
+          "real": 11,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alinibosko",
+      "name": "Alini Bosko",
+      "sector": "moda",
+      "kind": "criador",
+      "pairs_right": 9,
+      "pairs_total": 10,
+      "shorts": [
+        {
+          "id": "1",
+          "title": "COMPRINHAS RENNER! Cupom ALINI ativo pelo link no comentário…",
+          "predicted": 11141,
+          "low": 3656,
+          "high": 39284,
+          "real": 1364,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "5",
+          "title": "CALÇAS JEANS MAIS VENDIDAS DA RIACHU! Cupom ALINI ativo no s…",
+          "predicted": 9852,
+          "low": 3259,
+          "high": 30126,
+          "real": 865,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "4",
+          "title": "Comprinhas Riachu!! Cupom ALINI valendo 25% off no site da R…",
+          "predicted": 8957,
+          "low": 2881,
+          "high": 34459,
+          "real": 736,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "3",
+          "title": "ENCONTREI OS VESTIDOS ESCONDIDOS DA RENNER Cupom ALINI ta va…",
+          "predicted": 8409,
+          "low": 3312,
+          "high": 31269,
+          "real": 436,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "2",
+          "title": "Eu amo essa calça ❤️ deixei link no comentário! Meu cupom AL…",
+          "predicted": 7198,
+          "low": 2703,
+          "high": 25321,
+          "real": 515,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quemdisseberenice",
+      "name": "Quem Disse Berenice",
+      "sector": "beleza",
+      "kind": "marca",
+      "pairs_right": 9,
+      "pairs_total": 10,
+      "shorts": [
+        {
+          "id": "2",
+          "title": "a collab QDB & Friends chegou. mas corre que é edição limita…",
+          "predicted": 112,
+          "low": 40,
+          "high": 815,
+          "real": 46,
+          "low_confidence": true,
+          "blocks": [
+            "metadados"
+          ]
+        },
+        {
+          "id": "1",
+          "title": "cada detalhe da nossa collab QDB & Friends é puro item de co…",
+          "predicted": 107,
+          "low": 37,
+          "high": 743,
+          "real": 25,
+          "low_confidence": true,
+          "blocks": [
+            "metadados"
+          ]
+        },
+        {
+          "id": "3",
+          "title": "berê, imagina ser fã de Friends e descobrir que essa collab…",
+          "predicted": 103,
+          "low": 36,
+          "high": 719,
+          "real": 16,
+          "low_confidence": true,
+          "blocks": [
+            "metadados"
+          ]
+        },
+        {
+          "id": "5",
+          "title": "e o parabéns? vai pra QDB! 💖🎂",
+          "predicted": 34,
+          "low": 16,
+          "high": 386,
+          "real": 5,
+          "low_confidence": true,
+          "blocks": [
+            "metadados"
+          ]
+        },
+        {
+          "id": "4",
+          "title": "algumas coisas foram feitas para serem favoritas. a nossa co…",
+          "predicted": 65,
+          "low": 28,
+          "high": 586,
+          "real": 14,
+          "low_confidence": true,
+          "blocks": [
+            "metadados"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nissanbrasil",
+      "name": "Nissan Brasil",
+      "sector": "automotivo",
+      "kind": "marca",
+      "pairs_right": 8,
+      "pairs_total": 9,
+      "shorts": [
+        {
+          "id": "2",
+          "title": "Novo Nissan Kicks | Sistema Bose®",
+          "predicted": 72,
+          "low": 16,
+          "high": 406,
+          "real": 24,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "4",
+          "title": "Zumbis podem surgir por toda parte. O novo Nissan Kicks está…",
+          "predicted": 63,
+          "low": 14,
+          "high": 551,
+          "real": 21,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "1",
+          "title": "Art Car por Tico Canato |  #Kicks10Anos",
+          "predicted": 58,
+          "low": 12,
+          "high": 512,
+          "real": 21,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "3",
+          "title": "Aventuras não avisam quando vão acontecer.​ O novo Nissan Ka…",
+          "predicted": 50,
+          "low": 12,
+          "high": 370,
+          "real": 9,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "5",
+          "title": "Se tem aventura nova para explorar, também tem uma rota para…",
+          "predicted": 43,
+          "low": 11,
+          "high": 299,
+          "real": 17,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camilagaio",
+      "name": "Camila Gaio",
+      "sector": "moda",
+      "kind": "criador",
+      "pairs_right": 6,
+      "pairs_total": 10,
+      "shorts": [
+        {
+          "id": "5",
+          "title": "O que você vai usar em 2026? Vem ver que eu te mostro neste…",
+          "predicted": 5029,
+          "low": 895,
+          "high": 27601,
+          "real": 4012,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "4",
+          "title": "Polêmica fashion: usa ou passa?",
+          "predicted": 4047,
+          "low": 1345,
+          "high": 18350,
+          "real": 2457,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "2",
+          "title": "Os SAPATOS mais polêmicos de 2025!",
+          "predicted": 4440,
+          "low": 1729,
+          "high": 25032,
+          "real": 2977,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "1",
+          "title": "A tendência que vai mudar tudo!! #moda #look #maximalismo",
+          "predicted": 3526,
+          "low": 1346,
+          "high": 24253,
+          "real": 4462,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "3",
+          "title": "Frete grátis só hoje, dia 31/10 no site da Insider com meu c…",
+          "predicted": 2092,
+          "low": 956,
+          "high": 16479,
+          "real": 371,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heringoficial",
+      "name": "Hering",
+      "sector": "moda",
+      "kind": "marca",
+      "pairs_right": 6,
+      "pairs_total": 9,
+      "shorts": [
+        {
+          "id": "5",
+          "title": "Hering + Sasha Meneghel. As escolhas da nova coleção.",
+          "predicted": 16,
+          "low": 4,
+          "high": 69,
+          "real": 109,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "3",
+          "title": "Algodão Peruano - alta durabilidade com toque macio",
+          "predicted": 11,
+          "low": 3,
+          "high": 57,
+          "real": 8,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "4",
+          "title": "Hering Tech",
+          "predicted": 11,
+          "low": 4,
+          "high": 63,
+          "real": 7,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "1",
+          "title": "Os looks da coleção HERING SPORTS + FRNC.",
+          "predicted": 10,
+          "low": 3,
+          "high": 52,
+          "real": 7,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "2",
+          "title": "Favoritos da coleção HERING SPORTS + FRNC.",
+          "predicted": 10,
+          "low": 3,
+          "high": 55,
+          "real": 9,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hennesandmauritz",
+      "name": "H&M",
+      "sector": "moda",
+      "kind": "marca",
+      "pairs_right": 7,
+      "pairs_total": 10,
+      "shorts": [
+        {
+          "id": "3",
+          "title": "H&M&REDSTAGE— The Music, starring #GIVĒON",
+          "predicted": 163,
+          "low": 48,
+          "high": 438,
+          "real": 302,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "5",
+          "title": "H&M&REDSTAGE BTS, starring #GIVĒON #Absolutely and #Dhee",
+          "predicted": 129,
+          "low": 40,
+          "high": 638,
+          "real": 607,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "4",
+          "title": "H&M&REDSTAGE. Starring #GIVĒON #Absolutely #Dhee",
+          "predicted": 119,
+          "low": 43,
+          "high": 553,
+          "real": 414,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "1",
+          "title": "That’s hers now #Absolutely",
+          "predicted": 104,
+          "low": 39,
+          "high": 386,
+          "real": 236,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "2",
+          "title": "Through her filter #Dhee",
+          "predicted": 93,
+          "low": 35,
+          "high": 425,
+          "real": 258,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toyotabrasil",
+      "name": "Toyota do Brasil",
+      "sector": "automotivo",
+      "kind": "marca",
+      "pairs_right": 7,
+      "pairs_total": 10,
+      "shorts": [
+        {
+          "id": "4",
+          "title": "Hilux para Família",
+          "predicted": 71,
+          "low": 30,
+          "high": 574,
+          "real": 26,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "3",
+          "title": "Hilux e a Tempestade",
+          "predicted": 69,
+          "low": 28,
+          "high": 588,
+          "real": 29,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "1",
+          "title": "Hilux Salva Vidas",
+          "predicted": 68,
+          "low": 24,
+          "high": 666,
+          "real": 12,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "5",
+          "title": "Centro Logístico Toyota",
+          "predicted": 27,
+          "low": 11,
+          "high": 199,
+          "real": 24,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "2",
+          "title": "Três Hilux",
+          "predicted": 58,
+          "low": 26,
+          "high": 706,
+          "real": 19,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garnierbrasil",
+      "name": "Garnier Brasil",
+      "sector": "beleza",
+      "kind": "marca",
+      "pairs_right": 4,
+      "pairs_total": 10,
+      "shorts": [
+        {
+          "id": "5",
+          "title": "Descubra o novo Serumnete Garnier",
+          "predicted": 62,
+          "low": 23,
+          "high": 1244,
+          "real": 11,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "2",
+          "title": "Sabonete de corpo no rosto?",
+          "predicted": 60,
+          "low": 19,
+          "high": 861,
+          "real": 6,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "3",
+          "title": "Sérumnete: cuida como sérum e limpa como sabonete",
+          "predicted": 53,
+          "low": 22,
+          "high": 695,
+          "real": 4,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "4",
+          "title": "Novo Serum de Limpeza 2 em 1",
+          "predicted": 54,
+          "low": 22,
+          "high": 664,
+          "real": 9,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        },
+        {
+          "id": "1",
+          "title": "A assinatura: Entrevista Gisele Bundchen pra Garnier",
+          "predicted": 44,
+          "low": 18,
+          "high": 822,
+          "real": 55,
+          "low_confidence": true,
+          "blocks": [
+            "metadados",
+            "sinais",
+            "embeddings",
+            "extrator"
+          ]
+        }
+      ]
+    }
+  ]
+}

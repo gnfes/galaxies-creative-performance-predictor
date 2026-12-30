@@ -135,7 +135,7 @@ class CreativeMedia:
             if error:
                 notes.append(f"rubrica do extrator indisponível: {error}")
         else:
-            notes.append("rubrica do extrator não pedida (use_vlm=false)")
+            notes.append("vídeo sem a avaliação por IA, que é opcional")
         vectors = {
             kind: media_embed.load(kind, [video_id])[video_id].astype(float).tolist()
             for kind in media_embed.KINDS

@@ -36,3 +36,25 @@ jobs:
 
       - name: Testes
         run: uv run pytest
+
+  frontend:
+    name: Tela web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Instala dependências
+        run: npm ci
+
+      - name: Lint e formatação
+        run: npm run lint
+
+      - name: Testes
+        run: npm test
+
+      - name: Compilação
+        run: npm run build
