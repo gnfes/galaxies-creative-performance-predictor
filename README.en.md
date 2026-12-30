@@ -8,7 +8,7 @@ Predicts, **before publication**, how many likes a fashion, beauty or automotive
 
 The number comes from a model trained on about 30,000 real Shorts; the LLM only explains it. An Inteli Academy × Galaxies project.
 
-![Results screen of the app, in Portuguese: the final model orders Shorts better than the channel median and than the model with metadata and text only](docs/images/app-resultados.png)
+![Home screen of the app, in Portuguese: each star shows how many likes a Short got, and the dots, 100 results the model simulated for it. The highlighted Short was predicted at 4,047 likes and got 2,457](docs/images/tela-previsao.png)
 
 ## Results
 
@@ -44,12 +44,13 @@ flowchart LR
 
 ## Getting started
 
-You need [uv](https://docs.astral.sh/uv/), Python 3.12 and `ffmpeg`; on macOS, also `brew install libomp`.
+You need [uv](https://docs.astral.sh/uv/), Python 3.12 and `ffmpeg`; on macOS, also `brew install libomp`. The screen uses [Node.js](https://nodejs.org/) 20.19+ or 22.12+.
 
 ```bash
-uv sync --extra app
+uv sync --extra web
 uv run python -m creative_predictor.predict.bundle --download   # trained model
-uv run --extra app python -m creative_predictor.app             # demo screen
+npm --prefix frontend ci && npm --prefix frontend run build     # React screen
+uv run --extra web python -m creative_predictor.api             # http://127.0.0.1:8000
 ```
 
 To predict creatives for a channel, set `YOUTUBE_API_KEY` in `.env` (template in `.env.example`): the collected dataset is not redistributed, so the history comes from the API. The first prediction downloads about 3 GB of embedding model.

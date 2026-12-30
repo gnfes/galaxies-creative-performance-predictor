@@ -22,7 +22,7 @@ uv sync
 uv run python -m creative_predictor.predict.bundle --download
 ```
 
-O modelo (2,8 MB) vem anexado à [release do GitHub](https://github.com/gnfes/galaxies-creative-performance-predictor/releases); o comando confere o hash antes de gravá-lo em `data/models/`. A base coletada não vai para o repositório: sem ela, o histórico de cada canal vem da API do YouTube (`YOUTUBE_API_KEY`), e os Shorts parecidos e a demonstração com canais fora do treino ficam indisponíveis. Na primeira previsão, o EmbeddingGemma 2 é baixado do Hugging Face (cerca de 3 GB).
+O modelo (2,8 MB) vem anexado à [release do GitHub](https://github.com/gnfes/galaxies-creative-performance-predictor/releases); o comando confere o hash antes de gravá-lo em `data/models/`. A base coletada não vai para o repositório: sem ela, o histórico de cada canal vem da API do YouTube (`YOUTUBE_API_KEY`), e ficam indisponíveis os Shorts parecidos e a demonstração com canais fora do treino, da qual a tela mostra só as previsões já gravadas. Na primeira previsão, o EmbeddingGemma 2 é baixado do Hugging Face (cerca de 3 GB).
 
 Previsão de um criativo (Python):
 
@@ -58,6 +58,13 @@ Servidor MCP (stdio ou HTTP):
 ```bash
 uv run python -m creative_predictor.mcp_server
 uv run python -m creative_predictor.mcp_server --http 8000
+```
+
+Tela em React, com [Node.js](https://nodejs.org/) 20.19+ ou 22.12+: prever um criativo, comparar criativos, ver previsto × real e consultar os resultados. Abre em `http://127.0.0.1:8000`; sem a API, mostra previsões já gravadas:
+
+```bash
+npm --prefix frontend ci && npm --prefix frontend run build
+uv run --extra web python -m creative_predictor.api
 ```
 
 Tela de demonstração (Streamlit, dependência opcional `app`): prever um criativo, comparar criativos, ver previsto × real em canais fora do treino e consultar os resultados. Roda localmente e abre no navegador:

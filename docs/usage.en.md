@@ -22,7 +22,7 @@ uv sync
 uv run python -m creative_predictor.predict.bundle --download
 ```
 
-The model (2.8 MB) is attached to the [GitHub release](https://github.com/gnfes/galaxies-creative-performance-predictor/releases); the command checks its hash before saving it to `data/models/`. The collected dataset is not in the repository: without it, each channel's history comes from the YouTube API (`YOUTUBE_API_KEY`), and similar Shorts and the demo with channels outside training are unavailable. On the first prediction, EmbeddingGemma 2 is downloaded from Hugging Face (about 3 GB).
+The model (2.8 MB) is attached to the [GitHub release](https://github.com/gnfes/galaxies-creative-performance-predictor/releases); the command checks its hash before saving it to `data/models/`. The collected dataset is not in the repository: without it, each channel's history comes from the YouTube API (`YOUTUBE_API_KEY`), and similar Shorts and the demo with channels outside training are unavailable; of the demo, the screen shows only the predictions already recorded. On the first prediction, EmbeddingGemma 2 is downloaded from Hugging Face (about 3 GB).
 
 Predicting a creative (Python):
 
@@ -58,6 +58,13 @@ MCP server (stdio or HTTP):
 ```bash
 uv run python -m creative_predictor.mcp_server
 uv run python -m creative_predictor.mcp_server --http 8000
+```
+
+React screen, with [Node.js](https://nodejs.org/) 20.19+ or 22.12+: predict a creative, compare creatives, see predicted × real and browse the results. It opens at `http://127.0.0.1:8000`; without the API, it shows predictions already recorded:
+
+```bash
+npm --prefix frontend ci && npm --prefix frontend run build
+uv run --extra web python -m creative_predictor.api
 ```
 
 Demo screen (Streamlit, optional `app` dependency): predict a creative, compare creatives, see predicted × real on channels outside training, and browse the results. It runs locally and opens in the browser:

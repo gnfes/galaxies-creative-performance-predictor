@@ -8,7 +8,7 @@ Prevê, **antes da publicação**, quantas curtidas um YouTube Short de moda, be
 
 O número sai de um modelo treinado com cerca de 30 mil Shorts reais; o LLM só explica. Projeto Inteli Academy × Galaxies.
 
-![Tela de resultados do app: o modelo final ordena melhor os Shorts do que a mediana do canal e do que o modelo só com metadados e texto](docs/images/app-resultados.png)
+![Tela inicial do app: cada estrela mostra quantas curtidas um Short teve, e os pontos, 100 resultados que o modelo simulou para ele. O Short em destaque tinha 4.047 curtidas previstas e fez 2.457](docs/images/tela-previsao.png)
 
 ## Resultados
 
@@ -44,12 +44,13 @@ flowchart LR
 
 ## Começar
 
-Precisa de [uv](https://docs.astral.sh/uv/), Python 3.12 e `ffmpeg`; no macOS, também de `brew install libomp`.
+Precisa de [uv](https://docs.astral.sh/uv/), Python 3.12 e `ffmpeg`; no macOS, também de `brew install libomp`. A tela usa [Node.js](https://nodejs.org/) 20.19+ ou 22.12+.
 
 ```bash
-uv sync --extra app
+uv sync --extra web
 uv run python -m creative_predictor.predict.bundle --download   # modelo treinado
-uv run --extra app python -m creative_predictor.app             # tela de demonstração
+npm --prefix frontend ci && npm --prefix frontend run build     # tela em React
+uv run --extra web python -m creative_predictor.api             # http://127.0.0.1:8000
 ```
 
 Para prever criativos de um canal, preencha `YOUTUBE_API_KEY` no `.env` (modelo em `.env.example`): a base coletada não é redistribuída, e o histórico vem da API. A primeira previsão baixa cerca de 3 GB de modelo de embeddings.
