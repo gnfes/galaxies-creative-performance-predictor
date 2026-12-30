@@ -15,9 +15,9 @@ const VIEWS = [
 
 const CAPTIONS: Record<View, string> = {
   galaxy:
-    'Cada ponto é um futuro simulado pela previsão, e cada estrela é o que aconteceu. Mais perto do centro, mais curtidas.',
+    'Cada estrela mostra quantas curtidas um Short teve, e os pontos, 100 resultados que o modelo simulou para ele. Mais perto do centro, mais curtidas.',
   chart:
-    'Cada linha é um Short, com as curtidas em escala logarítmica. O ponto preto é o que aconteceu, e os outros são futuros simulados.',
+    'Cada linha é um Short. O ponto preto mostra quantas curtidas ele teve, e os outros, 100 resultados que o modelo simulou. A escala é logarítmica.',
 }
 
 // Sem ninguém apontando, a galáxia apresenta um Short de cada vez, entre acertos
@@ -116,7 +116,7 @@ export function Galaxy() {
       <canvas
         ref={canvas}
         role="img"
-        aria-label={`${stars.length} Shorts, cada um com 100 futuros possíveis: ${formatLikes(particleCount)} pontos. ${CAPTIONS[view]} As mesmas previsões estão na lista abaixo.`}
+        aria-label={`${stars.length} Shorts, cada um com 100 resultados simulados: ${formatLikes(particleCount)} pontos. ${CAPTIONS[view]} As mesmas previsões estão na lista abaixo.`}
         className={`h-88 w-full touch-pan-y lg:h-full ${hovering ? 'cursor-pointer' : ''}`}
         onPointerMove={point}
         onPointerLeave={() => setHovering(false)}
@@ -128,7 +128,7 @@ export function Galaxy() {
       />
       <div className="pointer-events-none flex flex-wrap items-end justify-between gap-4 px-4 pb-6 sm:px-8 lg:absolute lg:inset-x-0 lg:flex-nowrap lg:bottom-6 lg:p-0 lg:pr-8 lg:pl-[14%]">
         <div className="pointer-events-auto grid shrink-0 gap-3 lg:max-xl:max-w-52">
-          <p className="min-h-[3lh] lg:max-xl:min-h-[5lh] max-w-76 text-[13px] leading-relaxed">
+          <p className="min-h-[4lh] lg:max-xl:min-h-[6lh] max-w-76 text-[13px] leading-relaxed">
             {CAPTIONS[view]}
           </p>
           <div className="flex items-center gap-2">

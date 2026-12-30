@@ -42,7 +42,7 @@ export function RecordedComparison() {
         <h2 id="recorded" className="text-[17px]">
           Shorts já previstos
         </h2>
-        <label className="mt-4 grid gap-1 text-[13px]">
+        <label className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-1 text-[13px]">
           Canal
           <select
             value={channel.id}
@@ -91,7 +91,7 @@ export function RecordedComparison() {
       </Card>
 
       <Card aria-live="polite">
-        <CardTitle>Do mais ao menos promissor</CardTitle>
+        <CardTitle>Ordem prevista pelo modelo</CardTitle>
         {items.length < 2 ? (
           <p className="mt-3 text-[15px]">Escolha pelo menos dois Shorts para comparar.</p>
         ) : (

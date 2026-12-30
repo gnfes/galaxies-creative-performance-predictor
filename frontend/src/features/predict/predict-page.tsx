@@ -24,11 +24,11 @@ export function PredictPage() {
         <div className="mx-auto grid max-w-[1320px] px-4 sm:px-8 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[minmax(0,26rem)_1fr] xl:grid-cols-[minmax(0,34rem)_1fr] lg:items-center">
           <div className="relative z-10 py-10 lg:py-14">
             <h1 className="text-[clamp(2.75rem,6vw,5rem)] leading-[0.98] tracking-[-0.045em]">
-              Todo Short tem cem <span className="text-brand">futuros</span>
+              Quantas <span className="text-brand">curtidas</span> seu Short vai ter?
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed">
-              Veja quantas curtidas o seu deve ter antes de publicar. A previsão vem de um modelo
-              treinado com Shorts reais de moda, beleza e automotivo.
+              Uma estimativa feita antes de publicar, para Shorts de moda, beleza e automotivo. O
+              modelo aprendeu com cerca de 30 mil Shorts e considera o histórico do próprio canal.
             </p>
             <div
               className={cn('mt-8 min-h-28 lg:min-h-22', mode === 'live' ? 'max-w-xl' : 'max-w-md')}

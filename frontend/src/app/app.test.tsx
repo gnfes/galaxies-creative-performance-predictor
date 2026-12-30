@@ -111,19 +111,19 @@ test('uma falha da previsão aparece na tela', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('modelo ausente')
 })
 
-test('compara os Shorts gravados e soma cem disputas', async () => {
+test('compara os Shorts gravados e soma cem simulações', async () => {
   vi.stubGlobal('fetch', async () => json({}, 404))
   const user = userEvent.setup()
   open('/comparar')
-  const wins = screen.getAllByText(/venceu \d+ de 100 disputas/)
+  const wins = screen.getAllByText(/venceu \d+ de 100 simulações/)
   const total = wins.reduce((sum, el) => sum + Number(el.textContent?.match(/\d+/)?.[0]), 0)
   expect(wins).toHaveLength(3)
   expect(total).toBe(100)
 
   // Aqui a ordem em relação ao canal difere da ordem em curtidas.
   await user.selectOptions(screen.getByLabelText('Canal'), 'camilagaio')
-  expect(screen.queryByText(/de 100 disputas/)).not.toBeInTheDocument()
-  expect(screen.getByText(/não tem as cem disputas/)).toBeInTheDocument()
+  expect(screen.queryByText(/de 100 simulações/)).not.toBeInTheDocument()
+  expect(screen.getByText(/a simulação de curtidas não aparece aqui/)).toBeInTheDocument()
 })
 
 test('os resultados abrem com os pares na ordem certa', () => {
@@ -193,7 +193,7 @@ test('na comparação, troca "criativo N" pela legenda e diz quando há empate',
   await user.type(screen.getByLabelText('Legenda do criativo 2'), 'Versão verde')
   await user.click(screen.getByRole('button', { name: 'Comparar' }))
   expect(await screen.findByText('O criativo “Versão verde” deve render mais.')).toBeInTheDocument()
-  const result = screen.getByRole('region', { name: 'Do mais ao menos promissor' })
+  const result = screen.getByRole('region', { name: 'Ordem prevista pelo modelo' })
   expect(within(result).getByText('Empate técnico')).toBeInTheDocument()
 })
 

@@ -28,7 +28,7 @@ export function CompareResult({ ranking, captions, withLlm, fresh }: Props) {
     <section aria-labelledby="ranking" className="rise grid grid-cols-[minmax(0,1fr)] gap-5">
       <Card>
         <h2 id="ranking" ref={heading} tabIndex={-1} className="scroll-mt-24 text-xl outline-none">
-          Do mais ao menos promissor
+          Ordem prevista pelo modelo
         </h2>
         <div className="mt-2">
           <Verdict items={items} />
