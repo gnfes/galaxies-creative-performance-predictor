@@ -202,3 +202,38 @@ test('um endereço que não existe diz isso', () => {
   open('/nada-aqui')
   expect(screen.getByRole('heading', { name: 'Página não encontrada' })).toBeInTheDocument()
 })
+
+test('confere o gravado sem a API e não oferece prever de novo', () => {
+  vi.stubGlobal('fetch', async () => json({}, 404))
+  open('/conferir?canal=chevroletbrasil')
+  const result = screen.getByRole('region', { name: 'Chevrolet Brasil, previsão gravada' })
+  expect(within(result).getAllByText(/^fez /)).toHaveLength(5)
+  expect(screen.queryByRole('button', { name: 'Prever de novo' })).not.toBeInTheDocument()
+})
+
+test('com a API, prevê de novo o canal escolhido e volta ao gravado nos outros', async () => {
+  const sent: unknown[] = []
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    if (url === '/api/status') return json({ has_base: true, history_end: null })
+    if (url === '/api/channels')
+      return json([{ ...nissan, holdout: true, name: 'Chevrolet Brasil' }])
+    sent.push(JSON.parse(String(init?.body)))
+    const shorts = [
+      { title: 'Short A', likes: 900, prediction },
+      { title: 'Short B', likes: 9000, prediction: { ...prediction, creative_id: 'outro' } },
+    ]
+    return json({ shorts, pairs_right: 0, pairs_total: 1 })
+  })
+  const user = userEvent.setup()
+  open('/conferir?canal=chevroletbrasil')
+  await user.click(await screen.findByRole('button', { name: 'Prever de novo' }))
+  const result = await screen.findByRole('region', { name: 'Chevrolet Brasil, previsto agora' })
+  expect(within(result).getByText('Short B')).toBeInTheDocument()
+  expect(result).toHaveTextContent('na ordem certa0 de 1')
+  expect(result).toHaveTextContent('do intervalo1 de 2')
+  // O Google só recebe o vídeo se a pessoa marcar.
+  expect(sent).toEqual([{ channel_id: 'UCzzNat', count: 5, use_video: true, use_vlm: false }])
+
+  await user.selectOptions(screen.getByLabelText('Canal'), 'camilagaio')
+  expect(screen.getByRole('region', { name: /previsão gravada$/ })).toBeInTheDocument()
+})

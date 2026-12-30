@@ -8,6 +8,8 @@ export type PredictionRequest = Schemas['PredictionRequest']
 export type Ranking = Schemas['Ranking']
 export type RankingRequest = Schemas['RankingRequest']
 export type ComparedCreative = Schemas['ComparedCreative']
+export type Backtest = Schemas['Backtest']
+export type BacktestRequest = Schemas['BacktestRequest']
 export type Sector = Channel['sector']
 export type Kind = Channel['kind']
 
@@ -42,3 +44,10 @@ export const postRanking = (request: RankingRequest, videos: File[]) =>
     request,
     videos.map((video) => ['videos', video]),
   )
+
+export const postBacktest = (request: BacktestRequest) =>
+  fetch('/api/backtests', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(request),
+  }).then((r) => readJson<Backtest>(r))

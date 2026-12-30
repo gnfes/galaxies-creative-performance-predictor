@@ -42,7 +42,7 @@ type OptionProps = {
   text: string
 }
 
-function Option({ checked, onChange, title, text }: OptionProps) {
+export function Option({ checked, onChange, title, text }: OptionProps) {
   return (
     <label className="flex gap-3 text-sm">
       <input

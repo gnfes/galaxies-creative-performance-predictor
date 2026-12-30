@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createBrowserRouter, type RouteObject, RouterProvider } from 'react-router'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { BacktestPage } from '@/features/backtest/backtest-page'
 import { ComparePage } from '@/features/compare/compare-page'
 import { ExamplePage } from '@/features/examples/example-page'
 import { PredictPage } from '@/features/predict/predict-page'
@@ -15,6 +16,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <PredictPage /> },
       { path: 'exemplos/:channelId/:shortId', element: <ExamplePage /> },
       { path: 'comparar', element: <ComparePage /> },
+      { path: 'conferir', element: <BacktestPage /> },
       { path: 'resultados', element: <ResultsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

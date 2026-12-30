@@ -11,12 +11,14 @@ export type Outcome = 'inside' | 'above' | 'below'
 export const channels = recorded.channels as RecordedChannel[]
 export const allShorts = channels.flatMap((channel) => channel.shorts)
 
-export function outcome({ low, high, real }: RecordedShort): Outcome {
+type Measured = Pick<RecordedShort, 'low' | 'high' | 'real'>
+
+export function outcome({ low, high, real }: Measured): Outcome {
   if (real > high) return 'above'
   return real < low ? 'below' : 'inside'
 }
 
-export const countInside = (shorts: RecordedShort[]) =>
+export const countInside = (shorts: Measured[]) =>
   shorts.filter((short) => outcome(short) === 'inside').length
 
 export const shortPath = (channel: RecordedChannel, short: RecordedShort) =>
