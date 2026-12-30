@@ -40,6 +40,7 @@ from creative_predictor.predict.schemas import (
     Driver,
     Prediction,
     Ranking,
+    with_names,
 )
 
 DEFAULT_LLM = "gemma4:12b"
@@ -352,7 +353,7 @@ def build_graph():
 
 def analyze(inputs: list[CreativeInput]) -> Ranking:
     """Avalia um ou mais criativos; com mais de um, devolve também o ranking."""
-    state = build_graph().invoke({"inputs": list(inputs), "ranking": None})
+    state = build_graph().invoke({"inputs": with_names(inputs), "ranking": None})
     if state.get("ranking") is not None:
         return state["ranking"]
     return Ranking(predictions=state["predictions"])

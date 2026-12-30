@@ -41,6 +41,9 @@ class ChannelInfo(BaseModel):
     created_at: datetime | None = None
 
 
+UNNAMED = "criativo"
+
+
 class CreativeInput(BaseModel):
     """Um criativo a avaliar antes da publicação."""
 
@@ -63,7 +66,10 @@ class CreativeInput(BaseModel):
     duration_s: float | None = Field(
         None, description="Duração em segundos; lida do vídeo quando houver"
     )
-    creative_id: str = Field("criativo", description="Nome para identificar no ranking")
+    creative_id: str = Field(
+        UNNAMED,
+        description="Nome para identificar no ranking; sem ele, vira `criativo N`",
+    )
     use_vlm: bool = Field(
         False,
         description=(
@@ -73,6 +79,19 @@ class CreativeInput(BaseModel):
             "embeddings, calculados localmente."
         ),
     )
+
+
+def with_names(inputs: list[CreativeInput]) -> list[CreativeInput]:
+    """Numera os criativos sem nome (`criativo 1`, `criativo 2`), para o ranking
+    e a explicação não chamarem todos do mesmo jeito."""
+    if len(inputs) < 2:
+        return list(inputs)
+    return [
+        inp.model_copy(update={"creative_id": f"{UNNAMED} {number}"})
+        if inp.creative_id == UNNAMED
+        else inp
+        for number, inp in enumerate(inputs, 1)
+    ]
 
 
 class Driver(BaseModel):
