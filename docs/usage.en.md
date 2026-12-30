@@ -60,6 +60,13 @@ uv run python -m creative_predictor.mcp_server
 uv run python -m creative_predictor.mcp_server --http 8000
 ```
 
+React screen, with [Node.js](https://nodejs.org/) 20.19 or newer: predict a creative, compare creatives, see predicted × real and browse the results. It opens at `http://127.0.0.1:8000`; without the API, it shows predictions already recorded:
+
+```bash
+npm --prefix frontend ci && npm --prefix frontend run build
+uv run --extra web python -m creative_predictor.api
+```
+
 Demo screen (Streamlit, optional `app` dependency): predict a creative, compare creatives, see predicted × real on channels outside training, and browse the results. It runs locally and opens in the browser:
 
 ```bash
