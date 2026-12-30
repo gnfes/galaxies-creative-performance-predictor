@@ -25,7 +25,7 @@ from creative_predictor.api.schemas import (
     RankingRequest,
     Status,
 )
-from creative_predictor.app.helpers import save_upload
+from creative_predictor.api.uploads import save_upload
 from creative_predictor.predict.schemas import CreativeInput, Prediction, Ranking
 
 logger = logging.getLogger(__name__)

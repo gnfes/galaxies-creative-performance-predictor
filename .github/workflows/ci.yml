@@ -25,8 +25,8 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
       - name: Instala dependências (falha se o uv.lock estiver desatualizado)
-        # Com os extras, para os testes da tela e da API rodarem.
-        run: uv sync --locked --extra app --extra web
+        # Com o extra `web`, para os testes da API rodarem.
+        run: uv sync --locked --extra web
 
       - name: Lint
         run: uv run ruff check .
