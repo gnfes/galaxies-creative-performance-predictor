@@ -38,7 +38,10 @@ def demo_groups(per_channel: int) -> list[tuple[str, pd.DataFrame]]:
 
 
 def to_inputs(
-    group: pd.DataFrame, channels: pd.DataFrame, use_video: bool = True
+    group: pd.DataFrame,
+    channels: pd.DataFrame,
+    use_video: bool = True,
+    use_vlm: bool = True,
 ) -> list[CreativeInput]:
     info = channels.set_index("channel_id")
     inputs = []
@@ -57,7 +60,7 @@ def to_inputs(
                 sector=row.sector,
                 duration_s=None if pd.isna(row.duration_s) else float(row.duration_s),
                 creative=video if has_video else None,
-                use_vlm=has_video,
+                use_vlm=has_video and use_vlm,
                 channel=ChannelInfo(
                     channel_id=row.channel_id,
                     region=row.region,
